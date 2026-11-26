@@ -15,7 +15,7 @@ export default function Consultations({ lang }: { lang: Lang }) {
   const t = I18N[lang] as unknown as Record<string, string>;
   return (
     <>
-      <div className="sec-head"><div><h2>{t.consTitle}</h2><p>{t.consLead}</p></div></div>
+      <div className="sec-head"><div><h2>{t.consTitle}</h2></div></div>
       <div className="cons">
         {CARDS.map(([key, k]) => (
           <Link key={key} className="con" href={href(key, lang)}>

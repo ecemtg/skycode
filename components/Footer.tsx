@@ -21,7 +21,11 @@ export default function Footer({ lang }: { lang: Lang }) {
         <div><h4>{u.footSite}</h4>{col(['signs', 'planets', 'node', 'blog', 'contact'], k => navLabel[k]!)}</div>
         <div><h4>{u.footLegal}</h4>{col(['kvkk', 'privacy', 'cookies'])}</div>
       </div>
-      <div className="bottom">© {new Date().getFullYear()} SKYCODE · {u.rights}</div>
+      <div className="bottom">
+        © {new Date().getFullYear()} SKYCODE · {u.rights}
+        {/* Görsel kaynakları: CC BY 4.0 lisansı atıf istiyor */}
+        <p className="credits">{t.note2}</p>
+      </div>
     </footer>
   );
 }

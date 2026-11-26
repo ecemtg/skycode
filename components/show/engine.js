@@ -502,7 +502,8 @@ const io = new IntersectionObserver(([en]) => {
   const vis = en.isIntersecting && en.intersectionRatio >= .5;
   if (!vis && auto && !auto.fixed) { scrollPaused = auto.target; stopAuto(false); }
   else if (vis && scrollPaused !== null) { const t = scrollPaused; scrollPaused = null; if (!interrupted) playTo(t); }
-}, { threshold: [0, .5, 1] }).observe(stage);
+}, { threshold: [0, .5, 1] });
+io.observe(stage);
 function autoT(a, now){
   const el = now - a.start, k = clamp(el / a.dur);
   if (a.fixed) return { t: lerp(a.from, a.target, easeIO(k)), k, sp: 0 };

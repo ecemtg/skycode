@@ -53,7 +53,7 @@ export default function SkyEvents({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <div className="sec-head"><div><h2>{t.evTitle}</h2><p>{t.evLead}</p></div></div>
+      <div className="sec-head"><div><h2>{t.evTitle}</h2></div></div>
       <div className="now" aria-live="polite">
         {sky && 'err' in sky ? t.evErr : sky && <>
           <span className="lbl">{t.nowLbl}</span>
