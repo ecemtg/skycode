@@ -30,6 +30,8 @@ export default function Sagi({ lang }: { lang: Lang }) {
   useEffect(() => { setMsgs([]); }, [lang]);
   useEffect(() => {
     if (open) { if (!msgs.length) setMsgs([{ who: 'bot', text: t.sagiHello }]); input.current?.focus(); }
+    // Açılış gösterisi Sagi açıkken durur, kapanınca devam eder (components/show/engine.js dinler)
+    window.dispatchEvent(new CustomEvent('sagi', { detail: { open } }));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // Yeni cevap gelince cevabın BAŞINA kaydır (uzun cevapta en alta kayınca başı görünmüyordu); diğer durumlarda en alta.
   useEffect(() => {

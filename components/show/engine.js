@@ -509,14 +509,20 @@ const muteBtn = $('#mute'); let soundOn = false;
 function syncMute(){ muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.setAttribute('aria-label', tr(soundOn ? 'unmute' : 'mute')); }
 muteBtn.addEventListener('click', () => { soundOn = !soundOn; syncMute(); });
 // Sayfa aşağı kaydırılıp gösteri ekrandan çıkınca durur; geri gelince, kullanıcı kendisi durdurmadıysa kaldığı yerden devam eder
-let scrollPaused = null;
-// çerçevenin yarısından azı görünür kalınca durur, yarısından fazlası görününce devam eder
+let scrollPaused = null, visible = true, sagiOpen = false;
+// çerçevenin yarısından azı görünür kalınca durur, yarısından fazlası görününce devam eder (Sagi açıksa beklemede kalır)
 const io = new IntersectionObserver(([en]) => {
-  const vis = en.isIntersecting && en.intersectionRatio >= .5;
-  if (!vis && auto && !auto.fixed) { scrollPaused = auto.target; stopAuto(false); }
-  else if (vis && scrollPaused !== null) { const t = scrollPaused; scrollPaused = null; if (!interrupted) playTo(t); }
+  visible = en.isIntersecting && en.intersectionRatio >= .5;
+  if (!visible && auto && !auto.fixed) { scrollPaused = auto.target; stopAuto(false); }
+  else if (visible && !sagiOpen && scrollPaused !== null) { const t = scrollPaused; scrollPaused = null; if (!interrupted) playTo(t); }
 }, { threshold: [0, .5, 1] });
 io.observe(stage);
+// Sagi sohbet penceresi açılınca durur; kapanınca, kullanıcı kendisi durdurmadıysa ve gösteri görünüyorsa devam eder
+onWin('sagi', e => {
+  sagiOpen = !!(e.detail && e.detail.open);
+  if (sagiOpen) { if (auto && !auto.fixed) { scrollPaused = auto.target; stopAuto(false); } }
+  else if (visible && scrollPaused !== null) { const t = scrollPaused; scrollPaused = null; if (!interrupted) playTo(t); }
+});
 function autoT(a, now){
   const el = now - a.start, k = clamp(el / a.dur);
   if (a.fixed) return { t: lerp(a.from, a.target, easeIO(k)), k, sp: 0 };
