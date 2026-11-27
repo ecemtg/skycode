@@ -260,7 +260,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           h: 'Kullanılabilecek zorunlu kayıtlar',
           list: [
-            'Sohbet oturumu: Sagi ile konuşurken, aynı sekmede sayfadan sayfaya geçtiğinde konuşmanın devam edebilmesi için tarayıcında rastgele bir oturum numarası tutulur. Bu numara seni tanımlamaz, sadece sohbet için kullanılır ve sekmeyi kapattığında silinir.',
+            'Sohbet oturumu: Sagi ile konuşurken, aynı sekmede sayfadan sayfaya geçtiğinde konuşmanın devam edebilmesi için tarayıcında rastgele bir oturum numarası ve sohbet mesajları tutulur. Bunlar seni tanımlamaz, sadece sohbet için kullanılır ve sekmeyi kapattığında silinir.',
             'Barındırma ve güvenlik: Sitenin çalıştığı altyapı, güvenlik ve trafik dağıtımı için teknik olarak zorunlu kayıtlar kullanabilir.',
           ],
           p: ['Bu kayıtlar sitenin çalışması için gereklidir ve KVKK kapsamında ayrıca onay gerektirmez.'],
@@ -289,7 +289,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           h: 'Strictly necessary storage that may be used',
           list: [
-            'Chat session: while you talk to Sagi, a random session number is kept in your browser so the conversation can continue as you move between pages in the same tab. It does not identify you, is used only for the chat and is deleted when you close the tab.',
+            'Chat session: while you talk to Sagi, a random session number and the chat messages are kept in your browser so the conversation can continue as you move between pages in the same tab. They do not identify you, are used only for the chat and are deleted when you close the tab.',
             'Hosting and security: the infrastructure the site runs on may use technically necessary records for security and traffic distribution.',
           ],
           p: ['These are needed for the site to work and do not require separate consent.'],

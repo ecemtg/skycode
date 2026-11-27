@@ -17,19 +17,36 @@ function sessionId() {
   }
 }
 
+// Ekrandaki mesajlar da aynı sekmede saklanır: TR/EN sayfaları ayrı düzen olduğu için dil değişince sayfa yeniden
+// yükleniyor; mesajlar silinip Sagi (Redis) hatırlamaya devam ediyordu. Sekme kapanınca ikisi birlikte gider.
+type Msg = { who: 'bot' | 'me'; text: string };
+const MSG_KEY = 'sagi-msgs', MAX_SAVED = 40;
+function loadMsgs(): Msg[] {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(MSG_KEY) || '[]');
+    return Array.isArray(v) ? v.filter(m => m && (m.who === 'bot' || m.who === 'me') && typeof m.text === 'string') : [];
+  } catch { return []; }
+}
+function saveMsgs(m: Msg[]) {
+  try { sessionStorage.setItem(MSG_KEY, JSON.stringify(m.slice(-MAX_SAVED))); } catch { /* depolama kapalı */ }
+}
+
 export default function Sagi({ lang }: { lang: Lang }) {
   const t = I18N[lang];
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<{ who: 'bot' | 'me'; text: string }[]>([]);
+  const [msgs, setMsgs] = useState<Msg[]>([]); // yalnızca sohbet; karşılama mesajı her zaman o anki dilde başta gösterilir
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const loaded = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setMsgs([]); }, [lang]);
+  useEffect(() => { setMsgs(loadMsgs()); }, []);
+  // ilk çalışmada kaydetme: kayıtlı mesajlar henüz yüklenmeden boş listeyle üzerine yazılmasın
+  useEffect(() => { if (!loaded.current) { loaded.current = true; return; } saveMsgs(msgs); }, [msgs]);
   useEffect(() => {
-    if (open) { if (!msgs.length) setMsgs([{ who: 'bot', text: t.sagiHello }]); input.current?.focus(); }
+    if (open) input.current?.focus();
     // Açılış gösterisi Sagi açıkken durur, kapanınca devam eder (components/show/engine.js dinler)
     window.dispatchEvent(new CustomEvent('sagi', { detail: { open } }));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -37,7 +54,7 @@ export default function Sagi({ lang }: { lang: Lang }) {
   useEffect(() => {
     const el = log.current; if (!el) return;
     const last = el.lastElementChild as HTMLElement | null;
-    if (!busy && msgs.length > 1 && msgs[msgs.length - 1].who === 'bot' && last) el.scrollTo({ top: el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top - 14 });
+    if (!busy && msgs.length > 0 && msgs[msgs.length - 1].who === 'bot' && last) el.scrollTo({ top: el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top - 14 });
     else el.scrollTo({ top: el.scrollHeight });
   }, [msgs, busy]);
 
@@ -70,6 +87,7 @@ export default function Sagi({ lang }: { lang: Lang }) {
           <button type="button" aria-label={t.sagiClose} onClick={close}>✕</button>
         </header>
         <div className="sagi-log" ref={log} aria-live="polite">
+          <div className="m bot">{t.sagiHello}</div>
           {msgs.map((m, i) => <div key={i} className={'m ' + m.who}>{m.text}</div>)}
           {busy && <div className="m bot typing">{t.sagiTyping}</div>}
         </div>
