@@ -259,6 +259,8 @@ a{color:inherit}
 .chk a{color:var(--link)}
 .consent{margin-top:18px}
 .send{display:block;width:100%;box-sizing:border-box;margin-top:20px}
+.send:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:none}
+.form-fail{margin:18px 0 0;padding:10px 14px;border-left:2px solid #E08A8A;background:rgba(224,138,138,.1);font-size:13.5px;line-height:1.55;color:#f0d6d6}
 .wa{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
 .wa-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:40px;border:1px solid #25D366;color:#E9FBEF;text-decoration:none;font-size:13px;transition:background .2s}
 .wa-btn:hover{background:rgba(37,211,102,.14)}

@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { FORM, formatPrice, solarPeriod, waLink, type Consult, type InfoField } from '@/lib/consult';
+import { FORM, RELATIONS, formatPrice, solarPeriod, waLink, type Consult, type InfoField } from '@/lib/consult';
+import { sendForm, type SendError } from '@/lib/send';
 import { href, type Lang } from '@/lib/routes';
 import TimeInput, { TIME_RE } from './TimeInput';
 import DateInput, { toISO } from './DateInput';
 
 // Form 1: "Danışmanlık Al" butonu → pop-up form (ya da WhatsApp) → "talebin alındı".
 // Alanlar danışmanlık türüne göre değişir (lib/consult.ts → fields).
-// Şimdilik tarayıcıda kontrol ediliyor; sonraki adımda /api/order'a gönderilecek (sunucuda tekrar kontrol + n8n).
+// Önce tarayıcıda kontrol edilir, sonra /api/order'a gönderilir (sunucuda tekrar kontrol + n8n).
 type Key = InfoField | 'email' | 'phone';
 type ErrKey = Key | 'consent';
 type Kind = 'text' | 'date' | 'time' | 'select' | 'textarea';
@@ -47,11 +48,13 @@ export default function OrderForm({ c, lang, title, initial }: { c: Consult; lan
   const [consent, setConsent] = useState(false);
   const [err, setErr] = useState<Partial<Record<ErrKey, string>>>({});
   const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [fail, setFail] = useState<SendError | null>(null);
   const today = new Date().toISOString().slice(0, 10);
   const val = (k: Key) => v[k] ?? '';
   const two = c.fields.includes('p2Name');
 
-  const open = () => { if (done) { setV({ ...empty(), ...initial }); setConsent(false); setDone(false); } dlg.current?.showModal(); };
+  const open = () => { if (done) { setV({ ...empty(), ...initial }); setConsent(false); setDone(false); } setFail(null); dlg.current?.showModal(); };
   const close = () => dlg.current?.close();
 
   const set = (k: Key) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -79,14 +82,28 @@ export default function OrderForm({ c, lang, title, initial }: { c: Consult; lan
     return e;
   }
 
-  function submit(ev: React.FormEvent<HTMLFormElement>) {
+  async function submit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
+    if (busy) return;
     const e = validate();
     setErr(e);
+    setFail(null);
     const bad = Object.keys(e)[0];
     if (bad) { document.getElementById('f-' + bad)?.focus(); return; }
-    // Horary: sorunun zamanı = gönderildiği an (API'ye askedAt olarak gidecek)
-    setDone(true);
+
+    // Tarihler YYYY-AA-GG, ilişki türü dilden bağımsız anahtar olarak gider.
+    // Horary: sorunun zamanı = gönderildiği an (sunucu askedAt olarak ekler)
+    const payload: Record<string, unknown> = { productId: c.id, email: val('email'), phone: val('phone'), consent, lang, source: 'web' };
+    for (const k of c.fields) {
+      const x = val(k).trim();
+      payload[k] = SPEC[k].kind === 'date' ? toISO(x) : k === 'relation' ? RELATIONS[(f.relations as readonly string[]).indexOf(x)] : x;
+    }
+    setBusy(true);
+    const r = await sendForm('/api/order', payload);
+    setBusy(false);
+    if (r.ok) { setDone(true); return; }
+    setFail(r.error);
+    if (r.error === 'invalid') setErr(Object.fromEntries(r.fields.map((k) => [k, (f.err as Record<string, string>)[k] ?? f.fail.invalid])));
   }
 
   const aria = (k: ErrKey) => ({ id: 'f-' + k, 'aria-invalid': !!err[k] || undefined, 'aria-describedby': err[k] ? 'e-' + k : undefined });
@@ -160,7 +177,8 @@ export default function OrderForm({ c, lang, title, initial }: { c: Consult; lan
                   </label>
                   {err.consent && <p className="msg" id="e-consent">{err.consent}</p>}
                 </div>
-                <button type="submit" className="cta send">{f.send}</button>
+                {fail && <p className="form-fail" role="alert">{f.fail[fail]}</p>}
+                <button type="submit" className="cta send" disabled={busy} aria-busy={busy}>{busy ? f.sending : f.send}</button>
               </form>
               <div className="wa">
                 <span>{f.or}</span>

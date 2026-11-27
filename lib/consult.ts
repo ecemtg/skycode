@@ -19,6 +19,9 @@ export type Consult = {
 
 // WhatsApp numarası (ülke koduyla, boşluksuz). Gerçek numara gelince .env'de NEXT_PUBLIC_WHATSAPP ile değişir.
 export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || '905000000000';
+// Sinastri ilişki türlerinin anahtarları (FORM.relations ile aynı sırada); sunucuya bunlar gider
+export const RELATIONS = ['partner', 'friend', 'family', 'business'] as const;
+
 export const waLink = (text: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
 export const CONSULTS: Record<ConsultKey, Consult> = {
@@ -154,6 +157,13 @@ export const FORM = {
     consentA: '', consentLink: 'KVKK Aydınlatma Metni', consentB: '’ni okudum; bilgilerimin danışmanlık için işlenmesine açık rıza veriyorum.',
     send: 'Gönder',
     or: 'Form doldurmak istemiyor musun?', waBtn: 'WhatsApp’tan yaz',
+    sending: 'Gönderiliyor…',
+    fail: {
+      pending: 'Bu danışmanlık için henüz cevaplanmamış bir talebin var. En kısa sürede sana döneceğiz; eklemek istediğin bir şey varsa WhatsApp’tan yazabilirsin.',
+      rate_limit: 'Çok kısa sürede çok fazla deneme yapıldı. Lütfen bir dakika sonra tekrar dene.',
+      invalid: 'Bazı bilgiler geçersiz görünüyor, işaretli alanları kontrol et.',
+      unavailable: 'Şu an talebini iletemedik. Lütfen biraz sonra tekrar dene ya da WhatsApp’tan yaz.',
+    },
     doneTitle: 'Talebin alındı ✦', doneText: 'Teşekkürler {name}. En kısa sürede seninle iletişime geçeceğiz.',
     err: {
       name: 'Adını ve soyadını yaz.', birthDate: 'Geçerli bir doğum tarihi seç.', birthTime: 'Doğum saatini gir.',
@@ -177,6 +187,13 @@ export const FORM = {
     consentA: 'I have read the ', consentLink: 'Data Protection Notice', consentB: ' and give my explicit consent to my data being processed for the consultation.',
     send: 'Send',
     or: 'Rather not fill in a form?', waBtn: 'Message us on WhatsApp',
+    sending: 'Sending…',
+    fail: {
+      pending: 'You already have an unanswered request for this consultation. We will get back to you soon; if you would like to add something, message us on WhatsApp.',
+      rate_limit: 'Too many attempts in a short time. Please try again in a minute.',
+      invalid: 'Some details look invalid, please check the highlighted fields.',
+      unavailable: 'We could not send your request right now. Please try again shortly or message us on WhatsApp.',
+    },
     doneTitle: 'Request received ✦', doneText: 'Thank you {name}. We will be in touch soon.',
     err: {
       name: 'Please enter your full name.', birthDate: 'Please choose a valid date of birth.', birthTime: 'Please enter your birth time.',

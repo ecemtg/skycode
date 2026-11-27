@@ -6,10 +6,11 @@ import { CONSULTS, waLink, type ConsultKey } from '@/lib/consult';
 import { href, type Lang } from '@/lib/routes';
 import { PAGES } from '@/lib/ui';
 import { WaIcon } from './OrderForm';
+import { sendForm, type SendError } from '@/lib/send';
 
 // Form 2: İletişim formu (sayfanın içinde, pop-up değil).
 // "Konu" seçimi danışmanlık paket kimliğini taşır (n8n'de doğrulanacak); genel sorular için "general".
-// Şimdilik tarayıcıda kontrol ediliyor; sonraki adımda /api/contact'a gönderilecek (sunucuda tekrar kontrol + n8n).
+// Önce tarayıcıda kontrol edilir, sonra /api/contact'a gönderilir (sunucuda tekrar kontrol + n8n).
 type Key = 'name' | 'email' | 'topic' | 'message' | 'consent';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ORDER: ConsultKey[] = ['birth', 'solar', 'synastry', 'horary'];
@@ -21,6 +22,13 @@ const T = {
     message: 'Mesajın', messagePh: 'Aklındakini yaz…',
     consentA: '', consentLink: 'KVKK Aydınlatma Metni', consentB: '’ni okudum; bilgilerimin mesajıma yanıt verilmesi için işlenmesine açık rıza veriyorum.',
     send: 'Gönder', or: 'Hızlıca yazmak mı istiyorsun?', waBtn: 'WhatsApp’tan yaz', wa: 'Merhaba, bir sorum var.',
+    sending: 'Gönderiliyor…',
+    fail: {
+      pending: 'Bu konuda henüz cevaplanmamış bir mesajın var. Cevabımızı e-postana göndereceğiz; eklemek istediğin bir şey varsa WhatsApp’tan yazabilirsin.',
+      rate_limit: 'Çok kısa sürede çok fazla deneme yapıldı. Lütfen bir dakika sonra tekrar dene.',
+      invalid: 'Bazı bilgiler geçersiz görünüyor, işaretli alanları kontrol et.',
+      unavailable: 'Şu an mesajını iletemedik. Lütfen biraz sonra tekrar dene ya da WhatsApp’tan yaz.',
+    },
     doneTitle: 'Mesajın alındı ✦', doneText: 'Teşekkürler {name}. En kısa sürede e-postayla dönüş yapacağız.', again: 'Yeni mesaj yaz',
     err: {
       name: 'Adını ve soyadını yaz.', email: 'Geçerli bir e-posta adresi yaz.', topic: 'Bir konu seç.',
@@ -33,6 +41,13 @@ const T = {
     message: 'Your message', messagePh: 'Write what is on your mind…',
     consentA: 'I have read the ', consentLink: 'Data Protection Notice', consentB: ' and give my explicit consent to my data being processed to reply to my message.',
     send: 'Send', or: 'Want to write quickly?', waBtn: 'Message us on WhatsApp', wa: 'Hello, I have a question.',
+    sending: 'Sending…',
+    fail: {
+      pending: 'You already have an unanswered message on this topic. We will reply to your email; if you would like to add something, message us on WhatsApp.',
+      rate_limit: 'Too many attempts in a short time. Please try again in a minute.',
+      invalid: 'Some details look invalid, please check the highlighted fields.',
+      unavailable: 'We could not send your message right now. Please try again shortly or message us on WhatsApp.',
+    },
     doneTitle: 'Message received ✦', doneText: 'Thank you {name}. We will reply by email soon.', again: 'Write a new message',
     err: {
       name: 'Please enter your full name.', email: 'Please enter a valid email address.', topic: 'Please choose a topic.',
@@ -49,6 +64,8 @@ export default function ContactForm({ lang }: { lang: Lang }) {
   const [consent, setConsent] = useState(false);
   const [err, setErr] = useState<Partial<Record<Key, string>>>({});
   const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [fail, setFail] = useState<SendError | null>(null);
 
   const set = (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setV((o) => ({ ...o, [k]: e.target.value }));
@@ -65,16 +82,23 @@ export default function ContactForm({ lang }: { lang: Lang }) {
     return e;
   }
 
-  function submit(ev: React.FormEvent<HTMLFormElement>) {
+  async function submit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
+    if (busy) return;
     const e = validate();
     setErr(e);
+    setFail(null);
     const bad = Object.keys(e)[0];
     if (bad) { document.getElementById('c-' + bad)?.focus(); return; }
-    setDone(true);
+    setBusy(true);
+    const r = await sendForm('/api/contact', { ...v, consent, lang, source: 'web' });
+    setBusy(false);
+    if (r.ok) { setDone(true); return; }
+    setFail(r.error);
+    if (r.error === 'invalid') setErr(Object.fromEntries(r.fields.map((k) => [k, (t.err as Record<string, string>)[k] ?? t.fail.invalid])));
   }
 
-  const reset = () => { setV(empty); setConsent(false); setErr({}); setDone(false); };
+  const reset = () => { setV(empty); setConsent(false); setErr({}); setFail(null); setDone(false); };
   const aria = (k: Key) => ({ id: 'c-' + k, 'aria-invalid': !!err[k] || undefined, 'aria-describedby': err[k] ? 'ce-' + k : undefined });
   const msg = (k: Key) => err[k] && <p className="msg" id={'ce-' + k}>{err[k]}</p>;
   const cls = (k: Key, wide = false) => 'fld' + (err[k] ? ' bad' : '') + (wide ? ' wide' : '');
@@ -129,7 +153,8 @@ export default function ContactForm({ lang }: { lang: Lang }) {
               </label>
               {msg('consent')}
             </div>
-            <button type="submit" className="cta send">{t.send}</button>
+            {fail && <p className="form-fail" role="alert">{t.fail[fail]}</p>}
+            <button type="submit" className="cta send" disabled={busy} aria-busy={busy}>{busy ? t.sending : t.send}</button>
           </form>
           <div className="wa">
             <span>{t.or}</span>
