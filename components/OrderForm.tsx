@@ -40,10 +40,10 @@ export const WaIcon = () => (
   </svg>
 );
 
-export default function OrderForm({ c, lang, title }: { c: Consult; lang: Lang; title: string }) {
+export default function OrderForm({ c, lang, title, initial }: { c: Consult; lang: Lang; title: string; initial?: Partial<Record<Key, string>> }) {
   const f = FORM[lang];
   const dlg = useRef<HTMLDialogElement>(null);
-  const [v, setV] = useState(empty);
+  const [v, setV] = useState(() => ({ ...empty(), ...initial }));
   const [consent, setConsent] = useState(false);
   const [err, setErr] = useState<Partial<Record<ErrKey, string>>>({});
   const [done, setDone] = useState(false);
@@ -51,7 +51,7 @@ export default function OrderForm({ c, lang, title }: { c: Consult; lang: Lang; 
   const val = (k: Key) => v[k] ?? '';
   const two = c.fields.includes('p2Name');
 
-  const open = () => { if (done) { setV(empty()); setConsent(false); setDone(false); } dlg.current?.showModal(); };
+  const open = () => { if (done) { setV({ ...empty(), ...initial }); setConsent(false); setDone(false); } dlg.current?.showModal(); };
   const close = () => dlg.current?.close();
 
   const set = (k: Key) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {

@@ -8,6 +8,7 @@ export const ROUTES = {
   solar:    { tr: '/danismanliklar/gunes-donus-haritasi', en: '/en/consultations/solar-return' },
   synastry: { tr: '/danismanliklar/sinastri',            en: '/en/consultations/synastry' },
   horary:   { tr: '/danismanliklar/horary',              en: '/en/consultations/horary' },
+  chart:    { tr: '/dogum-haritasi-cikar',               en: '/en/birth-chart-calculator' },
   signs:    { tr: '/burclar',                            en: '/en/signs' },
   planets:  { tr: '/gezegenler',                         en: '/en/planets' },
   node:     { tr: '/kuzey-ay-dugumu',                    en: '/en/north-node' },

@@ -26,6 +26,10 @@ export const PAGES: Record<RouteKey, Record<Lang, { title: string; desc: string 
     tr: { title: 'Horary · Soru Astrolojisi', desc: 'Aklındaki soruyu, sorduğun anın haritasıyla cevaplar.' },
     en: { title: 'Horary · Question Astrology', desc: 'Answers your question with the chart of the moment you ask it.' },
   },
+  chart: {
+    tr: { title: 'Ücretsiz Doğum Haritası Çıkar', desc: 'Doğum tarihini, saatini ve yerini gir; doğum haritanı, gezegen ve ev yerleşimlerini ve element puanlarını ücretsiz gör.' },
+    en: { title: 'Free Birth Chart Calculator', desc: 'Enter your birth date, time and place to see your birth chart, planet and house placements and element scores for free.' },
+  },
   signs: {
     tr: { title: 'Burçlar', desc: 'On iki burcun nitelikleri, elementleri ve yönetici gezegenleri.' },
     en: { title: 'Signs', desc: 'The twelve signs: their qualities, elements and ruling planets.' },

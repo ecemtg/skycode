@@ -9,7 +9,7 @@ export default function Footer({ lang }: { lang: Lang }) {
   const col = (keys: RouteKey[], label?: (k: RouteKey) => string) => (
     <ul>{keys.map(k => <li key={k}><Link href={href(k, lang)}>{label ? label(k) : PAGES[k][lang].title}</Link></li>)}</ul>
   );
-  const navLabel: Partial<Record<RouteKey, string>> = { signs: t.navSigns, planets: t.navPlanets, node: t.navNode, blog: t.navBlog, contact: t.navContact };
+  const navLabel: Partial<Record<RouteKey, string>> = { chart: t.navChart, signs: t.navSigns, planets: t.navPlanets, node: t.navNode, blog: t.navBlog, contact: t.navContact };
   return (
     <footer className="site-foot">
       <div className="in">
@@ -18,7 +18,7 @@ export default function Footer({ lang }: { lang: Lang }) {
           <p className="tagline">{u.footTag}</p>
         </div>
         <div><h4>{u.footConsult}</h4>{col(['birth', 'solar', 'synastry', 'horary'])}</div>
-        <div><h4>{u.footSite}</h4>{col(['signs', 'planets', 'node', 'blog', 'contact'], k => navLabel[k]!)}</div>
+        <div><h4>{u.footSite}</h4>{col(['chart', 'signs', 'planets', 'node', 'blog', 'contact'], k => navLabel[k]!)}</div>
         <div><h4>{u.footLegal}</h4>{col(['kvkk', 'privacy', 'cookies'])}</div>
       </div>
       <div className="bottom">

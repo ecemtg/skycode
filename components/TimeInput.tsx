@@ -16,7 +16,7 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'val
 
 export default function TimeInput({ value, onValue, ...rest }: Props) {
   return (
-    <input {...rest} type="text" inputMode="numeric" autoComplete="off" placeholder="SS:DD" maxLength={5}
+    <input placeholder="SS:DD" {...rest} type="text" inputMode="numeric" autoComplete="off" maxLength={5}
       value={value} onChange={(e) => onValue(formatTime(e.target.value))} />
   );
 }
