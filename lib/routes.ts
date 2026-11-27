@@ -1,5 +1,6 @@
 // Sitenin adresleri: Türkçe kökte, İngilizce /en altında. Adreslerde Türkçe karakter yok.
 import { SIGNS, signPath } from './signs';
+import { PLANETS, planetPath } from './planets';
 
 export type Lang = 'tr' | 'en';
 
@@ -32,6 +33,10 @@ export function counterpart(pathname: string, to: Lang): string {
   const m = clean.match(/^(?:\/burclar|\/en\/signs)\/([a-z]+)$/);
   const s = m && SIGNS.find((x) => x.slug.tr === m[1] || x.slug.en === m[1]);
   if (s) return signPath(s, to);
+  // tek gezegen adresi: /gezegenler/gunes ↔ /en/planets/sun
+  const g = clean.match(/^(?:\/gezegenler|\/en\/planets)\/([a-z]+)$/);
+  const p = g && PLANETS.find((x) => x.slug.tr === g[1] || x.slug.en === g[1]);
+  if (p) return planetPath(p, to);
   for (const r of Object.values(ROUTES)) {
     if (r.tr === clean || r.en === clean) return r[to];
   }
