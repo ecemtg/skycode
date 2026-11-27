@@ -1,4 +1,6 @@
 // Sitenin adresleri: Türkçe kökte, İngilizce /en altında. Adreslerde Türkçe karakter yok.
+import { SIGNS, signPath } from './signs';
+
 export type Lang = 'tr' | 'en';
 
 export const ROUTES = {
@@ -26,6 +28,10 @@ export const href = (key: RouteKey, lang: Lang) => ROUTES[key][lang];
 // Dil değiştirirken aynı sayfanın diğer dildeki adresi
 export function counterpart(pathname: string, to: Lang): string {
   const clean = pathname.replace(/\/+$/, '') || '/';
+  // tek burç adresi: /burclar/koc ↔ /en/signs/aries
+  const m = clean.match(/^(?:\/burclar|\/en\/signs)\/([a-z]+)$/);
+  const s = m && SIGNS.find((x) => x.slug.tr === m[1] || x.slug.en === m[1]);
+  if (s) return signPath(s, to);
   for (const r of Object.values(ROUTES)) {
     if (r.tr === clean || r.en === clean) return r[to];
   }

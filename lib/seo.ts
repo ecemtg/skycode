@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ROUTES, type Lang, type RouteKey } from './routes';
+import { SIGNS, signPath, signTitle, type Sign } from './signs';
 
 // Asıl alan adı alınınca .env / Vercel'de NEXT_PUBLIC_SITE_URL ile değiştirilir; canonical ve site haritası buna göre üretilir
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
@@ -24,5 +25,19 @@ export function pageMeta(key: RouteKey, lang: Lang, title: string, description: 
       title, description, url: r[lang], siteName: SITE_NAME,
       locale: lang === 'tr' ? 'tr_TR' : 'en_GB', type: 'website',
     },
+  };
+}
+
+// Tek burç adresi (/burclar/koc ↔ /en/signs/aries): başlık "Koç Burcu", açıklama metnin ilk cümlesi
+export function signMeta(s: Sign, lang: Lang): Metadata {
+  const i = SIGNS.indexOf(s);
+  const title = signTitle(i, lang);
+  const description = s[lang].body[0].split('. ')[0] + '.';
+  const url = { tr: signPath(s, 'tr'), en: signPath(s, 'en') };
+  return {
+    title, description,
+    robots: INDEXING ? undefined : { index: false, follow: false },
+    alternates: { canonical: url[lang], languages: { tr: url.tr, en: url.en, 'x-default': url.tr } },
+    openGraph: { title, description, url: url[lang], siteName: SITE_NAME, locale: lang === 'tr' ? 'tr_TR' : 'en_GB', type: 'article' },
   };
 }

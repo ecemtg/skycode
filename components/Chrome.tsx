@@ -47,7 +47,7 @@ export default function Chrome({ lang, children }: { lang: Lang; children: React
           <div className="side-in">
             <nav aria-label={t.navLabel}>
               {nav.map(([k, label]) => (
-                <Link key={k} href={href(k, lang)} aria-current={pathname === href(k, lang) ? 'page' : undefined}
+                <Link key={k} href={href(k, lang)} aria-current={pathname === href(k, lang) || pathname.startsWith(href(k, lang) + '/') ? 'page' : undefined}
                   onClick={() => { if (narrow()) setOpen(false); }}>{label}</Link>
               ))}
             </nav>
