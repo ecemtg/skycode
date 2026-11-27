@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { SIGNS } from '@/lib/content';
 import { natalChart, zonedToUtc } from '@/lib/chart';
-import { elementScores, ELEMENTS } from '@/lib/elements';
+import { elementScores, modeScores, ELEMENTS, MODES } from '@/lib/elements';
 import { CONSULTS } from '@/lib/consult';
 import type { Lang } from '@/lib/routes';
 import { PAGES } from '@/lib/ui';
@@ -26,6 +26,7 @@ const T = {
     errDate: 'Doğum tarihini GG.AA.YYYY biçiminde gir (ör. 06.12.1990).', errPlace: 'Listeden bir şehir seç.', errTime: 'Saati SS:DD biçiminde gir (ör. 00:20).',
     wheel: 'Doğum haritası çizimi',
     elements: 'Element Dengen', el: { fire: 'Ateş', earth: 'Toprak', air: 'Hava', water: 'Su' }, pts: 'puan',
+    modes: 'Nitelik Dengen', md: { cardinal: 'Öncü', fixed: 'Sabit', mutable: 'Değişken' },
     planets: 'Gezegenler ve Noktalar', houses: 'Evler (Placidus)', colPlanet: 'Gezegen', colSign: 'Burç', colDeg: 'Derece', colHouse: 'Ev', house: 'Ev',
     asc: 'Yükselen (ASC)', mc: 'Tepe Noktası (MC)',
     names: { Sun: 'Güneş', Moon: 'Ay', Mercury: 'Merkür', Venus: 'Venüs', Mars: 'Mars', Jupiter: 'Jüpiter', Saturn: 'Satürn', Uranus: 'Uranüs', Neptune: 'Neptün', Pluto: 'Plüton', Chiron: 'Chiron', Node: 'Kuzey Ay Düğümü' } as Record<string, string>,
@@ -40,6 +41,7 @@ const T = {
     errDate: 'Enter your birth date as DD.MM.YYYY (e.g. 06.12.1990).', errPlace: 'Pick a city from the list.', errTime: 'Enter the time as HH:MM (e.g. 00:20).',
     wheel: 'Birth chart drawing',
     elements: 'Your Element Balance', el: { fire: 'Fire', earth: 'Earth', air: 'Air', water: 'Water' }, pts: 'points',
+    modes: 'Your Modality Balance', md: { cardinal: 'Cardinal', fixed: 'Fixed', mutable: 'Mutable' },
     planets: 'Planets and Points', houses: 'Houses (Placidus)', colPlanet: 'Planet', colSign: 'Sign', colDeg: 'Degree', colHouse: 'House', house: 'House',
     asc: 'Ascendant (ASC)', mc: 'Midheaven (MC)',
     names: { Sun: 'Sun', Moon: 'Moon', Mercury: 'Mercury', Venus: 'Venus', Mars: 'Mars', Jupiter: 'Jupiter', Saturn: 'Saturn', Uranus: 'Uranus', Neptune: 'Neptune', Pluto: 'Pluto', Chiron: 'Chiron', Node: 'North Node' } as Record<string, string>,
@@ -102,7 +104,10 @@ export default function BirthChartTool({ lang }: { lang: Lang }) {
         <div id="chart-result" className="ct-result">
           <Wheel c={res.c} label={t.wheel} />
 
-          <Elements c={res.c} t={t} />
+          <div className="ct-balance">
+            <Balance title={t.elements} keys={ELEMENTS} scores={elementScores(res.c)} names={t.el} cls="el" pts={t.pts} />
+            <Balance title={t.modes} keys={MODES} scores={modeScores(res.c)} names={t.md} cls="md" pts={t.pts} />
+          </div>
 
           <div className="ct-tables">
             <section className="ct-card">
@@ -150,19 +155,18 @@ export default function BirthChartTool({ lang }: { lang: Lang }) {
   );
 }
 
-// Element puanları: dört çubuk, sadece puanlar (hesap yöntemi gösterilmez)
-function Elements({ c, t }: { c: Chart; t: (typeof T)['tr'] }) {
-  const s = elementScores(c) as Record<string, number>;
-  const max = Math.max(...Object.values(s), 1);
+// Element / nitelik puanları: çubuklar, sadece puanlar (hesap yöntemi gösterilmez)
+function Balance({ title, keys, scores, names, cls, pts }: { title: string; keys: string[]; scores: Record<string, number>; names: Record<string, string>; cls: string; pts: string }) {
+  const max = Math.max(...Object.values(scores), 1);
   return (
     <section className="ct-card ct-el">
-      <h2>{t.elements}</h2>
+      <h2>{title}</h2>
       <ul>
-        {ELEMENTS.map((k: string, i: number) => (
+        {keys.map((k, i) => (
           <li key={k}>
-            <span className="el-name">{t.el[k as keyof typeof t.el]}</span>
-            <span className="el-bar"><span className={'el' + i} style={{ width: `${(s[k] / max) * 100}%` }} /></span>
-            <span className="el-pts">{s[k]} <small>{t.pts}</small></span>
+            <span className="el-name">{names[k]}</span>
+            <span className="el-bar"><span className={cls + i} style={{ width: `${(scores[k] / max) * 100}%` }} /></span>
+            <span className="el-pts">{scores[k]} <small>{pts}</small></span>
           </li>
         ))}
       </ul>
