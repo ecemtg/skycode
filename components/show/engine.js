@@ -187,24 +187,37 @@ const PRE_KEYS = [
   { t: .40,  p: V3(-6, 3, 62),     l: V3(4, 0, -20),    c: V3(10, 6, 260) }
 ];
 // Gezegenler (gp): her gezegene yandan yaklaşılır, kutu karşı tarafta kalır; geçişler gezegenlerin yanından kavis çizer
-const PL_KEYS = [{ t: 0, p: V3(-6, 3, 62), l: V3(4, 0, -20) }, { t: BODIES[0].hold, p: V3(-6.4, 3.1, 57), l: V3(4, 0, -22) }];
-BODIES.forEach((b, i) => {
-  if (!i) return;
-  const P = V3(...b.p), D = Math.max(4.7 * b.r, 3 * b.reach), s = b.s; b.D = D;
-  const p = P.clone().add(V3(s * .39 * D, .085 * D, .92 * D)), l = P.clone().add(V3(s * .28 * D, -.03 * D, -2.8 * D));
-  const prev = BODIES[i - 1], h = PL_KEYS[PL_KEYS.length - 1].p;
-  const c = i === 1 ? V3(-30, 12, -4) : V3(prev.p[0] + prev.s * (3.2 * prev.reach + 6), prev.p[1] + prev.reach * 1.3 + 4, (h.z + p.z) / 2);
-  PL_KEYS.push(b.arrKey = { t: b.arr, p, l, c });
-  PL_KEYS.push({ t: b.hold, p: p.clone().add(V3(-s * .02 * D, .015 * D, -.2 * D)), l: l.clone().add(V3(0, 0, -.14 * D)) });
-});
-BODIES[0].arrKey = PL_KEYS[0];
-// Final (eski t): son gezegenden derin uzaya
-const lastHold = PL_KEYS[PL_KEYS.length - 1];
-const END_KEYS = [
-  { t: .72, p: lastHold.p.clone(), l: lastHold.l.clone() },
-  { t: .80, p: lastHold.p.clone().add(V3(5, 7, -77)), l: lastHold.p.clone().add(V3(5, 3, -249)), c: lastHold.p.clone().add(V3(5, 2, -24)) },
-  { t: 1,   p: lastHold.p.clone().add(V3(6, 8, -109)), l: lastHold.p.clone().add(V3(6, 4, -279)) }
-];
+// Dar (dikey) ekranda kamera gezegeni yandan değil önden, biraz uzaktan ve yukarıdan görür:
+// gezegen ortada ve küçük durur, alttaki açıklama kutusunun üstünde kalır. Ekran daralıp genişleyince anahtarlar yeniden kurulur.
+const PL_KEYS = [], END_KEYS = [];
+let keysNarrow = null;
+function buildKeys(narrow){
+  if (narrow === keysNarrow) return; keysNarrow = narrow;
+  const kx = narrow ? .06 : 1, kz = narrow ? 1.8 : 1, ly = narrow ? -.62 : -.03;
+  PL_KEYS.length = 0; END_KEYS.length = 0;
+  // Güneş: giriş kamerasının bittiği yer (PRE_KEYS'in sonu) ile aynı olmalı, yoksa kamera zıplar
+  const sp = narrow ? V3(0, 3, 74) : V3(-6, 3, 62), sl = narrow ? V3(0, -15, -20) : V3(4, 0, -20);
+  PRE_KEYS[3].p.copy(sp); PRE_KEYS[3].l.copy(sl);
+  PL_KEYS.push({ t: 0, p: sp.clone(), l: sl.clone() },
+    { t: BODIES[0].hold, p: narrow ? V3(0, 3.1, 69) : V3(-6.4, 3.1, 57), l: narrow ? V3(0, -15, -22) : V3(4, 0, -22) });
+  BODIES.forEach((b, i) => {
+    if (!i) return;
+    const P = V3(...b.p), D = Math.max(4.7 * b.r, 3 * b.reach), s = b.s; b.D = D;
+    const p = P.clone().add(V3(s * .39 * D * kx, .085 * D, .92 * D * kz)), l = P.clone().add(V3(s * .28 * D * kx, ly * D, -2.8 * D));
+    const prev = BODIES[i - 1], h = PL_KEYS[PL_KEYS.length - 1].p;
+    const c = i === 1 ? V3(-30, 12, -4) : V3(prev.p[0] + prev.s * (3.2 * prev.reach + 6), prev.p[1] + prev.reach * 1.3 + 4, (h.z + p.z) / 2);
+    PL_KEYS.push(b.arrKey = { t: b.arr, p, l, c });
+    PL_KEYS.push({ t: b.hold, p: p.clone().add(V3(-s * .02 * D * kx, .015 * D, -.2 * D)), l: l.clone().add(V3(0, 0, -.14 * D)) });
+  });
+  BODIES[0].arrKey = PL_KEYS[0];
+  // Final (eski t): son gezegenden derin uzaya
+  const lastHold = PL_KEYS[PL_KEYS.length - 1];
+  END_KEYS.push(
+    { t: .72, p: lastHold.p.clone(), l: lastHold.l.clone() },
+    { t: .80, p: lastHold.p.clone().add(V3(5, 7, -77)), l: lastHold.p.clone().add(V3(5, 3, -249)), c: lastHold.p.clone().add(V3(5, 2, -24)) },
+    { t: 1,   p: lastHold.p.clone().add(V3(6, 8, -109)), l: lastHold.p.clone().add(V3(6, 4, -279)) });
+}
+buildKeys(matchMedia('(max-width:860px)').matches);
 const tmpA = new THREE.Vector3();
 function applyKeys(keys, t, special){
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1].t) i++;
@@ -536,6 +549,7 @@ function resize(){
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.fov = W / H < 1 ? Math.min(85, 50 / (W / H) * .85) : 50; camera.updateProjectionMatrix(); fitFront();
   fxC.width = Math.round(W * DPR); fxC.height = Math.round(H * DPR);
+  buildKeys(narrowMQ.matches);
   chooseSides();
 }
 // çerçeve hem pencereyle hem menü açılıp kapanınca boyut değiştirir

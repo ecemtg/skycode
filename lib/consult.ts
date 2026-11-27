@@ -9,8 +9,17 @@ export type InfoField =
   | 'p2Name' | 'p2BirthDate' | 'p2BirthTime' | 'p2BirthPlace' | 'relation' // sinastri: ikinci kişi
   | 'question' | 'askPlace'; // horary
 
+// Katalog sayfasındaki filtre kategorileri (satıştan önce yeniden düzenlenebilir)
+export type Category = 'personal' | 'relationship' | 'forecast';
+export const CATEGORIES: Record<Category, Record<Lang, string>> = {
+  personal: { tr: 'Kişisel', en: 'Personal' },
+  relationship: { tr: 'İlişki', en: 'Relationship' },
+  forecast: { tr: 'Öngörü', en: 'Forecast' },
+};
+
 export type Consult = {
   id: string; // n8n'e giden paket kimliği (productId)
+  category: Category;
   price: number; // TL, demo
   fields: InfoField[];
   period?: boolean; // Güneş dönüşü: bu yılki doğum gününden bir sonrakine kadar olan dönem gösterilir
@@ -27,6 +36,7 @@ export const waLink = (text: string) => `https://wa.me/${WHATSAPP}?text=${encode
 export const CONSULTS: Record<ConsultKey, Consult> = {
   birth: {
     id: 'skc-birth',
+    category: 'personal',
     price: 15000,
     fields: ['name', 'birthDate', 'birthTime', 'birthPlace'],
     text: {
@@ -50,6 +60,7 @@ export const CONSULTS: Record<ConsultKey, Consult> = {
   },
   solar: {
     id: 'skc-solar',
+    category: 'forecast',
     price: 12000,
     fields: ['name', 'birthDate', 'birthTime', 'birthPlace', 'livePlace'],
     period: true,
@@ -74,6 +85,7 @@ export const CONSULTS: Record<ConsultKey, Consult> = {
   },
   synastry: {
     id: 'skc-synastry',
+    category: 'relationship',
     price: 18000,
     fields: ['name', 'birthDate', 'birthTime', 'birthPlace', 'p2Name', 'p2BirthDate', 'p2BirthTime', 'p2BirthPlace', 'relation'],
     text: {
@@ -97,6 +109,7 @@ export const CONSULTS: Record<ConsultKey, Consult> = {
   },
   horary: {
     id: 'skc-horary',
+    category: 'forecast',
     price: 8000,
     fields: ['name', 'question', 'askPlace'],
     text: {

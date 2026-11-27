@@ -174,13 +174,21 @@ a{color:inherit}
 @media (max-width:860px){
   /* dar ekranda içeriği sıkıştırmamak için menü soldan üstte açılır */
   .shell,.shell.menu-open{--sideW:0px}
-  .side{position:fixed;top:calc(var(--banner) + env(safe-area-inset-top,0px));left:0;bottom:0;height:auto;z-index:45;width:0;transition:width .35s ease;background:rgba(7,8,21,.96)}
-  .shell.menu-open .side{width:min(260px,82vw)}
+  /* align-self:stretch → yukarıdan aşağı tüm ekranı kaplar (start olunca içerik kadar kısa kalıyordu); zemin opak */
+  .side{position:fixed;top:calc(var(--banner) + env(safe-area-inset-top,0px));left:0;bottom:0;height:auto;align-self:stretch;z-index:45;width:0;transition:width .35s ease;background:var(--bg)}
+  .shell.menu-open::after{content:"";position:fixed;inset:0;z-index:44;background:rgba(4,5,14,.6)}
+  .shell.menu-open .side{width:min(260px,82vw);border-right:1px solid var(--line)}
   .side-in{width:min(260px,82vw)}
   .banner .app{font-size:18px}
-  .panel{top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:none;left:12px!important;right:12px!important;width:auto;padding:14px 16px}
-  .panel p{font-size:13.5px}
-  .ctrl{right:12px}
+  /* dar ekranda açıklama kutusu küçük: gezegeni kapatmasın (yönettiği burçlar zaten gökyüzünde çiziliyor) */
+  .panel{top:auto;bottom:10px;transform:none;left:10px!important;right:92px!important;width:auto;padding:8px 10px;background:rgba(7,8,21,.72)}
+  .panel .eyebrow{display:none}
+  .panel h3{font-size:16px;margin:0 0 2px}
+  .panel p{font-size:11.5px;line-height:1.42}
+  .panel .keys{margin-top:4px;font-size:9px}
+  .ctrl{right:10px;bottom:10px;gap:8px}
+  .ibtn{width:34px;height:34px}
+  .ibtn svg{width:16px;height:16px}
   .sagi-btn{padding:6px}
   .sagi-btn .tx{display:none}
   .pnav{justify-content:flex-start}
@@ -372,3 +380,18 @@ a{color:inherit}
 .legal-foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .legal-foot p{margin:0 0 6px}
 .legal-foot a{color:var(--link)}
+/* Katalog sayfası (kartlar + kategori filtresi) */
+.catalog{max-width:1080px;margin:0 auto;min-height:60vh;
+  padding-block:48px 64px;padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+.catalog h1{font-family:var(--display);font-weight:500;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:0 0 14px}
+.catalog .lead{margin:0 0 28px;color:var(--muted);font-size:16px;max-width:60ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.filters button{all:unset;cursor:pointer;padding:9px 18px;border:1px solid var(--line);border-radius:40px;font-size:13px;letter-spacing:.06em;color:var(--ink);transition:border-color .2s,background .2s,color .2s}
+.filters button:hover{border-color:rgba(217,183,122,.6)}
+.filters button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1408}
+.filters button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.catalog .count{margin:16px 0 18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.con .tag{align-self:flex-start;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(217,183,122,.4);border-radius:20px;padding:3px 10px}
+.con .price{margin-top:auto;font-family:var(--display);font-size:22px;color:var(--gold)}
+.con .price+.go{margin-top:0;padding-top:0}
+.catalog .cons{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
