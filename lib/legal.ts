@@ -63,7 +63,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         },
         {
           h: '7. Saklama süresi',
-          p: ['Danışmanlık ve iletişim kayıtları, talebin tamamlanmasından itibaren en fazla 1 yıl saklanır, sonra silinir veya anonim hâle getirilir. Kötüye kullanım önleme amacıyla tutulan IP bilgisi birkaç dakika içinde silinir. Sohbet geçmişi en fazla 30 gün saklanır.'],
+          p: ['Danışmanlık ve iletişim kayıtları, talebin tamamlanmasından itibaren en fazla 1 yıl saklanır, sonra silinir veya anonim hâle getirilir. Kötüye kullanım önleme amacıyla tutulan IP bilgisi birkaç dakika içinde silinir. Sohbet geçmişi son mesajdan 1 saat sonra kendiliğinden silinir; tarayıcı sekmesini kapattığında yeni bir sohbet başlar.'],
         },
         {
           h: '8. Hakların (KVKK m.11)',
@@ -132,7 +132,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         },
         {
           h: '7. Retention',
-          p: ['Consultation and contact records are kept for at most 1 year after your request is completed, then deleted or anonymised. IP data kept for abuse prevention is deleted within minutes. Chat history is kept for at most 30 days.'],
+          p: ['Consultation and contact records are kept for at most 1 year after your request is completed, then deleted or anonymised. IP data kept for abuse prevention is deleted within minutes. Chat history is deleted automatically 1 hour after the last message; closing the browser tab starts a new conversation.'],
         },
         {
           h: '8. Your rights (KVKK Art. 11)',
@@ -260,7 +260,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           h: 'Kullanılabilecek zorunlu kayıtlar',
           list: [
-            'Sohbet oturumu: Sagi ile konuşurken, sayfa yenilendiğinde konuşmanın devam edebilmesi için tarayıcında rastgele bir oturum numarası tutulabilir. Bu numara seni tanımlamaz ve sadece sohbet için kullanılır.',
+            'Sohbet oturumu: Sagi ile konuşurken, aynı sekmede sayfadan sayfaya geçtiğinde konuşmanın devam edebilmesi için tarayıcında rastgele bir oturum numarası tutulur. Bu numara seni tanımlamaz, sadece sohbet için kullanılır ve sekmeyi kapattığında silinir.',
             'Barındırma ve güvenlik: Sitenin çalıştığı altyapı, güvenlik ve trafik dağıtımı için teknik olarak zorunlu kayıtlar kullanabilir.',
           ],
           p: ['Bu kayıtlar sitenin çalışması için gereklidir ve KVKK kapsamında ayrıca onay gerektirmez.'],
@@ -271,7 +271,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         },
         {
           h: 'Çerezleri nasıl kontrol edersin?',
-          p: ['Tarayıcının ayarlarından kayıtlı çerezleri ve site verilerini görebilir, silebilir veya engelleyebilirsin. Zorunlu kayıtları engellersen sohbet geçmişi sayfa yenilendiğinde sıfırlanabilir.'],
+          p: ['Tarayıcının ayarlarından kayıtlı çerezleri ve site verilerini görebilir, silebilir veya engelleyebilirsin. Zorunlu kayıtları engellersen sohbet, sayfa değiştirdiğinde sıfırlanabilir.'],
         },
         {
           h: 'Değişiklikler',
@@ -289,7 +289,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           h: 'Strictly necessary storage that may be used',
           list: [
-            'Chat session: while you talk to Sagi, a random session number may be kept in your browser so the conversation can continue after a page refresh. It does not identify you and is used only for the chat.',
+            'Chat session: while you talk to Sagi, a random session number is kept in your browser so the conversation can continue as you move between pages in the same tab. It does not identify you, is used only for the chat and is deleted when you close the tab.',
             'Hosting and security: the infrastructure the site runs on may use technically necessary records for security and traffic distribution.',
           ],
           p: ['These are needed for the site to work and do not require separate consent.'],
@@ -300,7 +300,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         },
         {
           h: 'How to control cookies',
-          p: ['You can view, delete or block stored cookies and site data in your browser settings. If you block necessary storage, the chat history may reset when the page is refreshed.'],
+          p: ['You can view, delete or block stored cookies and site data in your browser settings. If you block necessary storage, the chat may reset when you change pages.'],
         },
         {
           h: 'Changes',

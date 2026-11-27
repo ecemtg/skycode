@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 const LIMIT = 10, WINDOW = 60_000;
 const hits = new Map<string, number[]>();
 
-function limited(key: string) {
+export function limited(key: string) {
   const now = Date.now();
   const list = (hits.get(key) ?? []).filter((t) => now - t < WINDOW);
   list.push(now);
@@ -16,7 +16,7 @@ function limited(key: string) {
   return list.length > LIMIT ? Math.ceil((WINDOW - (now - list[0])) / 1000) : 0;
 }
 
-const ip = (req: NextRequest) => req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || 'local';
+export const ip = (req: NextRequest) => req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || 'local';
 const json = (body: object, status: number, headers?: Record<string, string>) => NextResponse.json(body, { status, headers });
 
 type Validated = { ok: true; data: object } | { ok: false; fields: readonly string[] };
