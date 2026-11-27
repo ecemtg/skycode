@@ -49,7 +49,7 @@ const EYE = { src: '/img/eye.mp4', w: 1600, h: 900, iris: 197, pupil: 66, introS
 
 const stage = $('#stage'), fxC = $('#fx'), spaceC = $('#space');
 const fx = fxC.getContext('2d');
-// canvas'taki burç adları sayfanın yazı tipiyle (next/font adı karışık olduğu için CSS değişkeninden okunur)
+// canvas'taki burç adları sayfanın yazı tipiyle (CSS değişkeninden okunur)
 const BODY_FONT = getComputedStyle(root).getPropertyValue('--body').trim() || 'system-ui, sans-serif';
 let W = 1, H = 1, DPR = 1, TRACK = [];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

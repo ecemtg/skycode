@@ -11,9 +11,9 @@ img,svg,video,canvas{max-width:100%}
   /* Palet A · Gece ve Altın: altın = önemli/seçili, ametist = tıklanabilir */
   --bg:#070815; --bg2:#11132A; --ink:#ECEAF5; --muted:#A3A4C2; --gold:#D9B77A; --link:#9B8BD9;
   --line:rgba(236,234,245,.13); --panel:rgba(17,19,42,.8);
-  --display:var(--font-display),'Times New Roman',serif;
-  --body:var(--font-body),system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:var(--font-mono),ui-monospace,Consolas,monospace;
+  --display:'Cormorant Garamond','Times New Roman',serif;
+  --body:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
   color-scheme:dark;
 }
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:300;font-size:15px;line-height:1.6}
