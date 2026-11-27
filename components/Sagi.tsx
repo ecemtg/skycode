@@ -31,7 +31,13 @@ export default function Sagi({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (open) { if (!msgs.length) setMsgs([{ who: 'bot', text: t.sagiHello }]); input.current?.focus(); }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [msgs, busy]);
+  // Yeni cevap gelince cevabın BAŞINA kaydır (uzun cevapta en alta kayınca başı görünmüyordu); diğer durumlarda en alta.
+  useEffect(() => {
+    const el = log.current; if (!el) return;
+    const last = el.lastElementChild as HTMLElement | null;
+    if (!busy && msgs.length > 1 && msgs[msgs.length - 1].who === 'bot' && last) el.scrollTo({ top: el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top - 14 });
+    else el.scrollTo({ top: el.scrollHeight });
+  }, [msgs, busy]);
 
   const close = () => { setOpen(false); btn.current?.focus(); };
   const send = async (e: React.FormEvent) => {

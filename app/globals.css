@@ -193,6 +193,7 @@ a{color:inherit}
   .ibtn svg{width:16px;height:16px}
   .sagi-btn{padding:6px}
   .sagi-btn .tx{display:none}
+  .sagi-form input{font-size:16px} /* iPhone 16px altındaki kutuda sayfayı yakınlaştırıp kaydırıyor */
   .pnav{justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.shell,.side,.veil,.burger span::before,.burger span::after{transition:none}}
