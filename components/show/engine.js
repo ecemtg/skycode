@@ -672,7 +672,8 @@ Promise.all([
   buildScene(tx);
   ready = true; chooseSides();
   const ld = $('#loading'); ld.style.opacity = 0; setTimeout(() => { if (alive) ld.hidden = true; }, 900);
-  if (!reduced) setTimeout(() => { if (!interrupted && tTarget < .01) playTo(T.introEnd); }, 600);
+  // açılışta gösteri baştan sona kendiliğinden oynar (Güneş'te durmaz); duraklatma/durma kuralları yukarıda
+  if (!reduced) setTimeout(() => { if (!interrupted && tTarget < .01) playTo(1); }, 600);
 }).catch(() => { if (!alive) return; loadFailed = true; $('#loading').textContent = tr('loadErr'); });
 
 raf = requestAnimationFrame(frame);
