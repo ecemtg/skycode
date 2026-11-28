@@ -24,6 +24,22 @@ npm run build && npm start
 | `lib/content.js` | Site metinleri (TR/EN) ve gezegen açıklamaları |
 | `lib/sky.js` | Gökyüzü olayları ve şu anki gezegen konumları (Astronomy Engine) |
 
+## Mobil uygulama (Expo)
+
+`mobile/` klasöründe: katalog (filtreli), danışmanlık detayı, danışmanlık talebi (Form 1) ve iletişim (Form 2).
+Formlar sitenin sunucusuna (`/api/order`, `/api/contact`) `source: "mobile"` ile gider; gizli anahtar uygulamada yoktur.
+Danışmanlık içeriği, form metinleri ve gönderim kodu sitedeki `lib/` dosyalarından paylaşılır.
+
+```bash
+cd mobile
+npm install
+npx expo login       # Expo Go için gerekli (ücretsiz hesap, telefondaki Expo Go ile aynı hesap)
+npx expo start       # telefonda Expo Go ile aç (aynı Wi-Fi)
+npm test             # form verisinin sunucu kontrolünden geçtiğini dener
+```
+
+Yerel sunucuyla denemek için: `EXPO_PUBLIC_API_URL=http://<bilgisayarın-IP>:3000 npx expo start`.
+
 ## Ortam değişkenleri
 
 `.env.local` (repoya girmez):
