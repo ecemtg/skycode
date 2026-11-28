@@ -7,6 +7,9 @@ import type { Lang } from '@/lib/routes';
 const pad = (n: number) => String(n).padStart(2, '0');
 // Tarih seçici yerel saatle çalışır; toISOString() kullanılırsa gece yarısı doğumlar bir gün kayar.
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// Seçiciye verilen tarih öğlen 12:00: telefonun takvimi ile uygulama eski yıllar için saat dilimini
+// farklı yorumlayabiliyor (Türkiye 2016 öncesi kışın UTC+2); gece yarısı olursa gün kayıyor.
+export const dateFromYmd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 export const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 export type OrderValues = Partial<Record<InfoField | 'email' | 'phone', string>> & { consent: boolean };

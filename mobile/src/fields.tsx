@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { ROUTES, type Lang } from '@/lib/routes';
 import { API_URL } from '@/api';
-import { hm, ymd } from '@/payload';
+import { dateFromYmd, hm, ymd } from '@/payload';
 import { colors, fonts } from '@/theme';
 
 // Form alanları. Değerler metin olarak tutulur (tarih YYYY-AA-GG, saat SS:DD) — sunucuya da öyle gider.
@@ -28,15 +28,14 @@ export function TextField({ label, error, ...input }: Base & TextInputProps) {
   );
 }
 
-const fromYmd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const fromHm = (s: string) => { const [h, m] = s.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d; };
 
 // Tarih / saat: alana dokununca telefonun kendi seçicisi açılır (iOS'ta alanın altında, Android'de pencere olarak)
 function PickerField({ label, error, value, onChange, mode, lang, placeholder }: Base & { value: string; onChange: (v: string) => void; mode: 'date' | 'time'; lang: Lang; placeholder: string }) {
   const [open, setOpen] = useState(false);
-  const current = value ? (mode === 'date' ? fromYmd(value) : fromHm(value)) : mode === 'date' ? new Date(1990, 0, 1) : fromHm('12:00');
+  const current = value ? (mode === 'date' ? dateFromYmd(value) : fromHm(value)) : mode === 'date' ? new Date(1990, 0, 1, 12) : fromHm('12:00');
   const set = (d: Date) => onChange(mode === 'date' ? ymd(d) : hm(d));
-  const shown = !value ? placeholder : mode === 'date' ? fromYmd(value).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : value;
+  const shown = !value ? placeholder : mode === 'date' ? dateFromYmd(value).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : value;
 
   return (
     <Wrap label={label} error={error}>
@@ -53,7 +52,7 @@ function PickerField({ label, error, value, onChange, mode, lang, placeholder }:
             is24Hour
             themeVariant="dark"
             textColor={colors.text}
-            minimumDate={mode === 'date' ? new Date(1900, 0, 1) : undefined}
+            minimumDate={mode === 'date' ? new Date(1900, 0, 1, 12) : undefined}
             maximumDate={mode === 'date' ? new Date() : undefined}
             onValueChange={(_, d) => { set(d); if (Platform.OS !== 'ios') setOpen(false); }}
             onDismiss={() => setOpen(false)}

@@ -1,6 +1,6 @@
 import { CONSULTS, type ConsultKey, type InfoField } from '@/lib/consult';
 import { validateContact, validateOrder } from '@/lib/server/validate';
-import { contactErrors, contactPayload, hm, orderErrors, orderPayload, ymd, type OrderValues } from '@/payload';
+import { contactErrors, contactPayload, dateFromYmd, hm, orderErrors, orderPayload, ymd, type OrderValues } from '@/payload';
 import { submitContact } from '@/api';
 
 // Her alan için geçerli bir örnek değer
@@ -19,6 +19,17 @@ const KEYS = Object.keys(CONSULTS) as ConsultKey[];
 describe('tarih ve saat biçimi', () => {
   test('ymd yerel tarihi kullanır (gece yarısı kaymaz)', () => {
     expect(ymd(new Date(1990, 11, 6, 0, 30))).toBe('1990-12-06');
+  });
+  test('seçiciye verilen tarih öğlen 12:00 (saat dilimi farkı günü kaydırmasın)', () => {
+    const d = dateFromYmd('1990-12-06');
+    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()]).toEqual([1990, 11, 6, 12]);
+  });
+  test('seçiciden gelen tarih 11 saate kadar kaysa da aynı gün kalır', () => {
+    for (const s of ['1990-12-06', '1995-08-05', '2000-02-29']) {
+      const d = dateFromYmd(s);
+      expect(ymd(new Date(d.getTime() + 11 * 36e5))).toBe(s);
+      expect(ymd(new Date(d.getTime() - 11 * 36e5))).toBe(s);
+    }
   });
   test('hm iki haneli saat:dakika', () => {
     expect(hm(new Date(2000, 0, 1, 7, 5))).toBe('07:05');
