@@ -530,9 +530,10 @@ function syncMusic(instant){
   }, 50);
 }
 muteBtn.addEventListener('click', () => {
-  // gösteri bekletiliyorsa (duraklat, Sagi, sekme, gösteri sonu) ses düğmesi sesi kapatmaz: gösteriyi ve müziği birlikte başlatır
-  if (held) { soundOn = true; held = false; if (!auto) { if (tTarget > .99) tTarget = tDisp = 0; playTo(1); } }
-  else soundOn = !soundOn;
+  // ses açılırken gösteri oynamıyorsa (giriş bitip durmuş, duraklatılmış, Sagi/sekme sonrası ya da bitmiş) gösteri de kaldığı yerden başlar.
+  // Gösteri bekletiliyorsa ses düğmesi sesi kapatmaz, ikisini birlikte başlatır.
+  soundOn = held ? true : !soundOn; held = false;
+  if (soundOn && !auto) { if (tTarget > .99) tTarget = tDisp = 0; playTo(1); }
   syncMute(); syncMusic();
 });
 // Sayfa aşağı kaydırılıp gösteri ekrandan çıkınca durur; geri gelince, kullanıcı kendisi durdurmadıysa kaldığı yerden devam eder
