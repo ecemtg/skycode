@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { ROUTES, type Lang } from '@/lib/routes';
 import { API_URL } from '@/api';
-import { dateFromYmd, hm, ymd } from '@/payload';
+import { dateFromYmd, hm, pickerCommit, ymd } from '@/payload';
 import { colors, fonts } from '@/theme';
 
 // Form alanları. Değerler metin olarak tutulur (tarih YYYY-AA-GG, saat SS:DD) — sunucuya da öyle gider.
@@ -39,7 +39,7 @@ function PickerField({ label, error, value, onChange, mode, lang, placeholder }:
 
   return (
     <Wrap label={label} error={error}>
-      <Pressable onPress={() => { Keyboard.dismiss(); if (!value) set(current); setOpen((o) => !o); }} accessibilityRole="button" style={[f.input, !!error && f.inputErr]}>
+      <Pressable onPress={() => { Keyboard.dismiss(); setOpen((o) => !o); }} accessibilityRole="button" style={[f.input, !!error && f.inputErr]}>
         <Text style={{ fontFamily: fonts.body, fontSize: 16, color: value ? colors.text : colors.muted }}>{shown}</Text>
       </Pressable>
       {open && (
@@ -58,7 +58,7 @@ function PickerField({ label, error, value, onChange, mode, lang, placeholder }:
             onDismiss={() => setOpen(false)}
           />
           {Platform.OS === 'ios' && (
-            <Pressable onPress={() => setOpen(false)} style={{ alignSelf: 'flex-end', padding: 10 }} accessibilityRole="button">
+            <Pressable onPress={() => { const v = pickerCommit('done', value, mode === 'date' ? ymd(current) : hm(current)); if (v !== value) onChange(v); setOpen(false); }} style={{ alignSelf: 'flex-end', padding: 10 }} accessibilityRole="button">
               <Text style={{ fontFamily: fonts.bodyMedium, color: colors.gold, fontSize: 16 }}>{lang === 'tr' ? 'Tamam' : 'Done'}</Text>
             </Pressable>
           )}

@@ -1,6 +1,6 @@
 import { CONSULTS, type ConsultKey, type InfoField } from '@/lib/consult';
 import { validateContact, validateOrder } from '@/lib/server/validate';
-import { contactErrors, contactPayload, dateFromYmd, hm, orderErrors, orderPayload, ymd, type OrderValues } from '@/payload';
+import { contactErrors, contactPayload, dateFromYmd, hm, pickerCommit, orderErrors, orderPayload, ymd, type OrderValues } from '@/payload';
 import { submitContact } from '@/api';
 
 // Her alan için geçerli bir örnek değer
@@ -94,5 +94,19 @@ describe('gönderim', () => {
     globalThis.fetch = f;
     expect(await submitContact({ a: 1 })).toEqual({ ok: true });
     expect(f.mock.calls[0][0]).toBe('https://skycode-phi.vercel.app/api/contact');
+  });
+});
+
+describe('tarih/saat seçici kendiliğinden değer yazmaz', () => {
+  test('açmak ya da vazgeçmek boş alanı doldurmaz', () => {
+    expect(pickerCommit('open', '', '1990-01-01')).toBe('');
+    expect(pickerCommit('dismiss', '', '12:00')).toBe('');
+  });
+  test('"Tamam" ekrandaki değeri onaylar', () => {
+    expect(pickerCommit('done', '', '1990-01-01')).toBe('1990-01-01');
+  });
+  test('daha önce seçilmiş değer korunur', () => {
+    expect(pickerCommit('dismiss', '1990-12-06', '1990-01-01')).toBe('1990-12-06');
+    expect(pickerCommit('done', '1990-12-06', '1990-12-06')).toBe('1990-12-06');
   });
 });

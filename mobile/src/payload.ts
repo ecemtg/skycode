@@ -10,6 +10,10 @@ export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${p
 // Seçiciye verilen tarih öğlen 12:00: telefonun takvimi ile uygulama eski yıllar için saat dilimini
 // farklı yorumlayabiliyor (Türkiye 2016 öncesi kışın UTC+2); gece yarısı olursa gün kayıyor.
 export const dateFromYmd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+// Tarih/saat seçici: alan yalnızca kullanıcı bir değer seçince ya da ekrandakini "Tamam" ile onaylayınca dolar.
+// Açıp vazgeçmek uydurma bir tarih/saat (ör. 12:00) bırakmasın.
+export const pickerCommit = (event: 'open' | 'dismiss' | 'done', value: string, shown: string) =>
+  event === 'done' ? value || shown : value;
 export const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 export type OrderValues = Partial<Record<InfoField | 'email' | 'phone', string>> & { consent: boolean };
