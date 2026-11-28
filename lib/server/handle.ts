@@ -58,6 +58,8 @@ export async function handleForm(req: NextRequest, name: 'order' | 'contact', we
     return json({ ok: true }, 200);
   } catch (e) {
     console.error(`[${name}] n8n'e ulaşılamadı`, e);
+    // Zaman aşımı: n8n talebi almış olabilir, ziyaretçiye "tekrar gönderme, bekle" denir
+    if (e instanceof Error && e.name === 'TimeoutError') return json({ ok: false, error: 'timeout' }, 504);
     return json({ ok: false, error: 'unavailable' }, 502);
   }
 }

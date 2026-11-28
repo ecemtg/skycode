@@ -83,6 +83,7 @@ export default function SkyEvents({ lang }: { lang: Lang }) {
             );
           })}
       </div>
+      {sky && !('err' in sky) && <p className="ev-tz">{t.evTz}</p>}
     </>
   );
 }

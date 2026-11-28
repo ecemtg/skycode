@@ -53,14 +53,17 @@ describe('sunucu → n8n', () => {
     vi.stubGlobal('fetch', n8n(200, { status: 'pending' }));
     expect(await send()).toEqual({ status: 409, body: { ok: false, error: 'pending' } });
   });
-  test('n8n hata verirse, kapalıysa ya da zaman aşımına uğrarsa 502 unavailable', async () => {
+  test('n8n hata verirse ya da kapalıysa 502 unavailable', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal('fetch', n8n(500, 'Internal error', true));
     expect((await send()).status).toBe(502);
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
     expect(await send()).toEqual({ status: 502, body: { ok: false, error: 'unavailable' } });
+  });
+  test('n8n 15 saniyede cevap vermezse 504 timeout (talep ulaşmış olabilir)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('timeout', 'TimeoutError')));
-    expect((await send()).status).toBe(502);
+    expect(await send()).toEqual({ status: 504, body: { ok: false, error: 'timeout' } });
   });
   test('n8n düz yazı döndürse de 200 başarı sayılır', async () => {
     vi.stubGlobal('fetch', n8n(200, 'Workflow was started', true));
@@ -91,6 +94,7 @@ describe('tarayıcıdaki gönderim (sendForm): ziyaretçiye hangi mesaj gösteri
   const res = (status: number, body: unknown, raw = false) => vi.stubGlobal('fetch', n8n(status, body, raw));
   test('başarı', async () => { res(200, { ok: true }); expect(await sendForm('/api/contact', {})).toEqual({ ok: true }); });
   test('429 → çok fazla deneme', async () => { res(429, { ok: false, error: 'rate_limit' }); expect(await sendForm('/x', {})).toMatchObject({ error: 'rate_limit' }); });
+  test('504 → zaman aşımı (ayrı mesaj)', async () => { res(504, { ok: false, error: 'timeout' }); expect(await sendForm('/x', {})).toEqual({ ok: false, error: 'timeout', fields: [] }); });
   test('409 → bekleyen talep', async () => { res(409, { ok: false, error: 'pending' }); expect(await sendForm('/x', {})).toMatchObject({ error: 'pending' }); });
   test('400 → hatalı alanlar işaretlenir', async () => {
     res(400, { ok: false, error: 'invalid', fields: ['email'] });

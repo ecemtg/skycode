@@ -164,6 +164,7 @@ a{color:inherit}
 .now b{font-weight:400;color:var(--ink)}
 .now .rx{color:var(--link);font-size:11px;margin-left:2px}
 .now .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);width:100%}
+.ev-tz{margin:10px 0 0;font-size:12px;color:var(--muted)}
 .events{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .ev{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px 20px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);min-width:0}
 .ev .sym{font-size:26px;line-height:1;color:var(--gold);font-family:var(--body)}

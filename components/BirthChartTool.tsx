@@ -23,7 +23,7 @@ const T = {
     lead: 'Doğum tarihini, saatini ve yerini gir; doğduğun anın gökyüzünü gör.',
     date: 'Doğum tarihi', time: 'Doğum saati', place: 'Doğum yeri', placePh: 'Şehir adı yaz, listeden seç', tz: 'Saat dilimi', auto: 'otomatik',
     draw: 'Haritamı Çıkar',
-    errDate: 'Doğum tarihini GG.AA.YYYY biçiminde gir (ör. 06.12.1990).', errPlace: 'Listeden bir şehir seç.', errTime: 'Saati SS:DD biçiminde gir (ör. 00:20).',
+    errDate: 'Doğum tarihini GG.AA.YYYY biçiminde gir (ör. 06.12.1990).', errPlace: 'Listeden bir şehir seç.', errTime: 'Saati SS:DD biçiminde gir (ör. 00:20).', errCalc: 'Harita hesaplanamadı. Sayfayı yenileyip tekrar dene.',
     wheel: 'Doğum haritası çizimi',
     elements: 'Element Dengen', el: { fire: 'Ateş', earth: 'Toprak', air: 'Hava', water: 'Su' }, pts: 'puan',
     modes: 'Nitelik Dengen', md: { cardinal: 'Öncü', fixed: 'Sabit', mutable: 'Değişken' },
@@ -38,7 +38,7 @@ const T = {
     lead: 'Enter your birth date, time and place to see the sky at the moment you were born.',
     date: 'Date of birth', time: 'Time of birth', place: 'Place of birth', placePh: 'Type a city and pick from the list', tz: 'Time zone', auto: 'automatic',
     draw: 'Get My Chart',
-    errDate: 'Enter your birth date as DD.MM.YYYY (e.g. 06.12.1990).', errPlace: 'Pick a city from the list.', errTime: 'Enter the time as HH:MM (e.g. 00:20).',
+    errDate: 'Enter your birth date as DD.MM.YYYY (e.g. 06.12.1990).', errPlace: 'Pick a city from the list.', errTime: 'Enter the time as HH:MM (e.g. 00:20).', errCalc: 'The chart could not be calculated. Please reload the page and try again.',
     wheel: 'Birth chart drawing',
     elements: 'Your Element Balance', el: { fire: 'Fire', earth: 'Earth', air: 'Air', water: 'Water' }, pts: 'points',
     modes: 'Your Modality Balance', md: { cardinal: 'Cardinal', fixed: 'Fixed', mutable: 'Mutable' },
@@ -74,10 +74,15 @@ export default function BirthChartTool({ lang }: { lang: Lang }) {
     if (!TIME_RE.test(time)) { setMsg(t.errTime); return; }
     if (!place) { setMsg(t.errPlace); return; }
     setMsg('');
-    // Chiron tablosu (~75 KB) sadece harita çizilirken yüklenir
-    const [A, { chironLon }] = await Promise.all([import('astronomy-engine'), import('@/lib/chiron')]);
-    const { utc, offsetHours } = zonedToUtc(iso, time, place.tz); // saat dilimi şehirden otomatik
-    setRes({ c: natalChart(A, utc, place.lat, place.lon, chironLon) as Chart, utc, off: offsetHours, place, date, time });
+    try {
+      // Chiron tablosu (~75 KB) sadece harita çizilirken yüklenir
+      const [A, { chironLon }] = await Promise.all([import('astronomy-engine'), import('@/lib/chiron')]);
+      const { utc, offsetHours } = zonedToUtc(iso, time, place.tz); // saat dilimi şehirden otomatik
+      setRes({ c: natalChart(A, utc, place.lat, place.lon, chironLon) as Chart, utc, off: offsetHours, place, date, time });
+    } catch (err) {
+      // dosya yüklenemezse (ör. bağlantı koptu) ya da hesap hata verirse ziyaretçi boş ekranla kalmasın
+      console.error('[harita]', err); setRes(null); setMsg(t.errCalc); return;
+    }
     requestAnimationFrame(() => document.getElementById('chart-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
