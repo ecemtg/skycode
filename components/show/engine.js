@@ -462,7 +462,7 @@ BODIES.forEach(b => {
 });
 let jumpTimer = 0;
 function jumpTo(b){
-  stopAuto(false); interrupted = false;
+  stopAuto(false); interrupted = false; held = false; syncMusic();
   const land = uFromGp(b.arr), settle = uFromGp(Math.min(1, b.arr + .45 * SEG));
   veil.style.opacity = 1; clearTimeout(jumpTimer);
   jumpTimer = setTimeout(() => {
@@ -504,25 +504,55 @@ function syncUI(){
   const k = auto ? 'pause' : (tTarget > .005 && tTarget < .99 ? 'resume' : 'play');
   if (k !== btnKey) { btnKey = k; playBtn.classList.toggle('playing', !!auto); playBtn.setAttribute('aria-label', tr(k)); }
 }
-// Ses: müzik dosyası eklenince bu düğme onu açıp kapatacak. Tarayıcılar sesli otomatik oynatmaya izin vermediği için sessiz başlar.
-const muteBtn = $('#mute'); let soundOn = false;
-function syncMute(){ muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.setAttribute('aria-label', tr(soundOn ? 'unmute' : 'mute')); }
-muteBtn.addEventListener('click', () => { soundOn = !soundOn; syncMute(); });
-// Sayfa aşağı kaydırılıp gösteri ekrandan çıkınca durur; geri gelince, kullanıcı kendisi durdurmadıysa kaldığı yerden devam eder
+/* ===================== Müzik =====================
+   Sayfa sessiz açılır (tarayıcılar sesli otomatik oynatmaya izin vermez). Ses düğmesiyle açılır, döngüde kesintisiz çalar.
+   Gösteride kaydırma/geri sarma ve gezegen şeridi müziği etkilemez; müzik geri sarmaz.
+   Durdurur: oynat/duraklat düğmesi, gösterinin ekrandan çıkması, Sagi'nin açılması, başka sekmeye geçmek, gösterinin bitmesi, başka sayfaya gitmek.
+   held = kullanıcı oynat'a basana kadar beklet (duraklat, Sagi, sekme, gösteri sonu). Dosya ancak ses ilk açılınca yüklenir. */
+const MUSIC_SRC = '/audio/gosteri.mp3', MUSIC_VOL = .4, FADE_MS = 1500;
+const muteBtn = $('#mute'); let soundOn = false, held = false, music = null, vol = 0, fadeT = 0;
 let scrollPaused = null, visible = true, sagiOpen = false;
+function syncMute(){ muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.setAttribute('aria-label', tr(soundOn ? 'unmute' : 'mute')); }
+function syncMusic(instant){
+  const want = soundOn && !held && visible && !sagiOpen && !document.hidden;
+  if (want && !music) { music = new Audio(MUSIC_SRC); music.loop = true; music.preload = 'auto'; music.volume = vol = 0; }
+  if (!music) return;
+  clearInterval(fadeT);
+  const target = want ? MUSIC_VOL : 0;
+  if (want && music.paused) music.play().catch(() => {});
+  if (instant) { vol = target; music.volume = vol; if (!want) music.pause(); return; }
+  // ses yavaşça açılır/kısılır (iPhone'da ses seviyesi değiştirilemez; orada sadece başlar/durur)
+  const step = MUSIC_VOL / (FADE_MS / 50);
+  fadeT = setInterval(() => {
+    vol = target > vol ? Math.min(target, vol + step) : Math.max(target, vol - step);
+    music.volume = vol;
+    if (vol === target) { clearInterval(fadeT); if (!want) music.pause(); }
+  }, 50);
+}
+muteBtn.addEventListener('click', () => {
+  // gösteri bekletiliyorsa (duraklat, Sagi, sekme, gösteri sonu) ses düğmesi sesi kapatmaz: gösteriyi ve müziği birlikte başlatır
+  if (held) { soundOn = true; held = false; if (!auto) { if (tTarget > .99) tTarget = tDisp = 0; playTo(1); } }
+  else soundOn = !soundOn;
+  syncMute(); syncMusic();
+});
+// Sayfa aşağı kaydırılıp gösteri ekrandan çıkınca durur; geri gelince, kullanıcı kendisi durdurmadıysa kaldığı yerden devam eder
 // çerçevenin yarısından azı görünür kalınca durur, yarısından fazlası görününce devam eder (Sagi açıksa beklemede kalır)
 const io = new IntersectionObserver(([en]) => {
   visible = en.isIntersecting && en.intersectionRatio >= .5;
   if (!visible && auto && !auto.fixed) { scrollPaused = auto.target; stopAuto(false); }
-  else if (visible && !sagiOpen && scrollPaused !== null) { const t = scrollPaused; scrollPaused = null; if (!interrupted) playTo(t); }
+  else if (visible && !sagiOpen && !held && scrollPaused !== null) { const t = scrollPaused; scrollPaused = null; if (!interrupted) playTo(t); }
+  syncMusic();
 }, { threshold: [0, .5, 1] });
 io.observe(stage);
-// Sagi sohbet penceresi açılınca durur; kapanınca, kullanıcı kendisi durdurmadıysa ve gösteri görünüyorsa devam eder
+// Sagi sohbet penceresi açılınca gösteri ve müzik durur; kapanınca durgun kalır, kullanıcı oynat'a basınca devam eder
 onWin('sagi', e => {
   sagiOpen = !!(e.detail && e.detail.open);
-  if (sagiOpen) { if (auto && !auto.fixed) { scrollPaused = auto.target; stopAuto(false); } }
-  else if (visible && scrollPaused !== null) { const t = scrollPaused; scrollPaused = null; if (!interrupted) playTo(t); }
+  if (sagiOpen) { if (auto && !auto.fixed) stopAuto(false); scrollPaused = null; held = true; }
+  syncMusic();
 });
+// Başka sekmeye geçince gösteri ve müzik hemen durur; geri dönünce durgun kalır
+document.addEventListener('visibilitychange', onDocVis);
+function onDocVis(){ if (document.hidden) { stopAuto(false); scrollPaused = null; held = true; } syncMusic(document.hidden); }
 function autoT(a, now){
   const el = now - a.start, k = clamp(el / a.dur);
   if (a.fixed) return { t: lerp(a.from, a.target, easeIO(k)), k, sp: 0 };
@@ -546,7 +576,10 @@ stage.addEventListener('keydown', e => {
 });
 const stopper = e => { if (e.target && e.target.closest && e.target.closest('[data-ctrl]')) return; stopAuto(true); };
 ['pointerdown', 'keydown'].forEach(ev => onWin(ev, stopper, { passive: true }));
-playBtn.addEventListener('click', () => { if (auto) { stopAuto(false); return; } if (tTarget > .99) { tTarget = tDisp = 0; } playTo(1); });
+playBtn.addEventListener('click', () => {
+  if (auto) { stopAuto(false); held = true; syncMusic(); return; }
+  if (tTarget > .99) { tTarget = tDisp = 0; } held = false; playTo(1); syncMusic();
+});
 
 /* ===================== Çizim döngüsü ===================== */
 let IMG = {};
@@ -569,7 +602,13 @@ function frame(now){
   autoSpeed = 0;
   if (auto) {
     const r = autoT(auto, now); tTarget = r.t; autoSpeed = r.sp;
-    if (r.k >= 1) { if (auto.target >= T.introEnd) introDone = true; auto = null; syncUI(); }
+    if (r.k >= 1) {
+      const ended = auto.target >= 1;
+      if (auto.target >= T.introEnd) introDone = true; auto = null;
+      // gösteri bitince başa döner ama oynamaz; ses kapanır
+      if (ended) { tTarget = tDisp = 0; held = true; soundOn = false; syncMute(); syncMusic(); }
+      syncUI();
+    }
   }
   tDisp = auto ? tTarget : tDisp + (tTarget - tDisp) * Math.min(1, dt * 7);
   const u = tDisp, t = tOld(u), gp = (u - UA) / (UB - UA);
@@ -642,7 +681,9 @@ return {
   destroy(){
     alive = false; cancelAnimationFrame(raf);
     winL.forEach(([ev, fn, opt]) => removeEventListener(ev, fn, opt));
-    io.disconnect(); ro.disconnect(); clearTimeout(jumpTimer);
+    io.disconnect(); ro.disconnect(); clearTimeout(jumpTimer); clearInterval(fadeT);
+    document.removeEventListener('visibilitychange', onDocVis);
+    if (music) { try { music.pause(); music.removeAttribute('src'); music.load(); } catch (e) {} }
     ui.innerHTML = ''; pnav.innerHTML = '';
     try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {}
     renderer.dispose();
