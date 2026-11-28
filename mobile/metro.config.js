@@ -1,0 +1,9 @@
+// Metro ayarı: web sitesinin ortak dosyaları (../lib: danışmanlık içeriği, form metinleri, gönderim) uygulamaya da paketlensin.
+const path = require('path');
+const { getDefaultConfig } = require('expo/metro-config');
+
+const config = getDefaultConfig(__dirname);
+config.watchFolders = [path.resolve(__dirname, '../lib')];
+config.resolver.nodeModulesPaths = [path.resolve(__dirname, 'node_modules')];
+
+module.exports = config;
