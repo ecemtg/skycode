@@ -127,13 +127,18 @@ describe('Form 2 (iletişim) — sunucu kuralları', () => {
 describe('Sagi sohbet isteği', () => {
   const sid = '3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c';
   test('geçerli istek, dil yalnız tr/en', () => {
-    const r = validateChat({ sessionId: sid, message: 'Mars neyi temsil eder?', lang: 'de' });
+    const r = validateChat({ sessionId: sid, message: 'Mars neyi temsil eder?', consent: true, lang: 'de' });
     expect(r.ok && r.data.lang).toBe('tr');
   });
   test('rastgele olmayan (v1) oturum numarası, boş ve uzun mesaj reddedilir', () => {
-    expect(validateChat({ sessionId: '3f2b8c1e-9a4d-1e7b-8c2a-1d5e6f7a8b9c', message: 'merhaba' }).ok).toBe(false);
-    expect(validateChat({ sessionId: sid, message: '   ' }).ok).toBe(false);
-    expect(validateChat({ sessionId: sid, message: 'x'.repeat(501) }).ok).toBe(false);
-    expect(validateChat({ sessionId: 'abc', message: 'merhaba' }).ok).toBe(false);
+    expect(validateChat({ sessionId: '3f2b8c1e-9a4d-1e7b-8c2a-1d5e6f7a8b9c', message: 'merhaba', consent: true }).ok).toBe(false);
+    expect(validateChat({ sessionId: sid, message: '   ', consent: true }).ok).toBe(false);
+    expect(validateChat({ sessionId: sid, message: 'x'.repeat(501), consent: true }).ok).toBe(false);
+    expect(validateChat({ sessionId: 'abc', message: 'merhaba', consent: true }).ok).toBe(false);
+  });
+  test('KVKK onayı olmadan istek reddedilir', () => {
+    expect(validateChat({ sessionId: sid, message: 'merhaba' }).ok).toBe(false);
+    expect(validateChat({ sessionId: sid, message: 'merhaba', consent: 'true' }).ok).toBe(false);
+    expect(validateChat({ sessionId: sid, message: 'merhaba', consent: false }).ok).toBe(false);
   });
 });

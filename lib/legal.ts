@@ -59,7 +59,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         },
         {
           h: '6. Yurt dışına aktarım',
-          p: ['Yukarıdaki hizmet sağlayıcıların sunucularının bir kısmı yurt dışında bulunmaktadır. Formlardaki onay kutusunu işaretleyerek verilerinin bu amaçla yurt dışına aktarılmasına açık rıza vermiş olursun (KVKK m.9).'],
+          p: ['Yukarıdaki hizmet sağlayıcıların sunucularının bir kısmı yurt dışında bulunmaktadır. Formlardaki onay kutusunu işaretleyerek ya da Sagi penceresindeki “Onaylıyorum” düğmesine basarak verilerinin bu amaçla yurt dışına aktarılmasına açık rıza vermiş olursun (KVKK m.9).'],
         },
         {
           h: '7. Saklama süresi',
@@ -128,7 +128,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         },
         {
           h: '6. Transfers abroad',
-          p: ['Some of these providers’ servers are located outside Turkey. By ticking the consent box on the forms, you give explicit consent to your data being transferred abroad for these purposes (KVKK Art. 9).'],
+          p: ['Some of these providers’ servers are located outside Turkey. By ticking the consent box on the forms or pressing “I agree” in the Sagi window, you give explicit consent to your data being transferred abroad for these purposes (KVKK Art. 9).'],
         },
         {
           h: '7. Retention',
@@ -260,7 +260,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           h: 'Kullanılabilecek zorunlu kayıtlar',
           list: [
-            'Sohbet oturumu: Sagi ile konuşurken, aynı sekmede sayfadan sayfaya geçtiğinde konuşmanın devam edebilmesi için tarayıcında rastgele bir oturum numarası ve sohbet mesajları tutulur. Bunlar seni tanımlamaz, sadece sohbet için kullanılır ve sekmeyi kapattığında silinir.',
+            'Sohbet oturumu: Sagi ile konuşurken, aynı sekmede sayfadan sayfaya geçtiğinde konuşmanın devam edebilmesi için tarayıcında rastgele bir oturum numarası, sohbet mesajları ve sohbet için verdiğin onay tutulur. Bunlar seni tanımlamaz, sadece sohbet için kullanılır ve sekmeyi kapattığında silinir.',
             'Barındırma ve güvenlik: Sitenin çalıştığı altyapı, güvenlik ve trafik dağıtımı için teknik olarak zorunlu kayıtlar kullanabilir.',
           ],
           p: ['Bu kayıtlar sitenin çalışması için gereklidir ve KVKK kapsamında ayrıca onay gerektirmez.'],
@@ -289,7 +289,7 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           h: 'Strictly necessary storage that may be used',
           list: [
-            'Chat session: while you talk to Sagi, a random session number and the chat messages are kept in your browser so the conversation can continue as you move between pages in the same tab. They do not identify you, are used only for the chat and are deleted when you close the tab.',
+            'Chat session: while you talk to Sagi, a random session number, the chat messages and your consent to the chat are kept in your browser so the conversation can continue as you move between pages in the same tab. They do not identify you, are used only for the chat and are deleted when you close the tab.',
             'Hosting and security: the infrastructure the site runs on may use technically necessary records for security and traffic distribution.',
           ],
           p: ['These are needed for the site to work and do not require separate consent.'],

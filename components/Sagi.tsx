@@ -1,7 +1,8 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { I18N } from '@/lib/content';
-import type { Lang } from '@/lib/routes';
+import { href, type Lang } from '@/lib/routes';
 
 // Sagi: her sayfada sağ altta sabit yapay zekâ asistanı. Mesajlar /api/chat → n8n (RAG + Redis hafıza).
 // Oturum numarası yalnızca bu sekmede tutulur (sessionStorage): sekme kapanınca yeni sohbet başlar.
@@ -31,22 +32,31 @@ function saveMsgs(m: Msg[]) {
   try { sessionStorage.setItem(MSG_KEY, JSON.stringify(m.slice(-MAX_SAVED))); } catch { /* depolama kapalı */ }
 }
 
+// KVKK açık rızası: mesajlar Gemini'ye (yurt dışı) gittiği için ilk mesajdan önce bir kez sorulur.
+// Sohbet gibi yalnızca bu sekmede tutulur; sekme kapanınca yeni sohbette tekrar sorulur. Sunucu da onaysız isteği reddeder.
+const OK_KEY = 'sagi-ok';
+let memoryOk = false;
+function loadOk() { try { return sessionStorage.getItem(OK_KEY) === '1'; } catch { return memoryOk; } }
+function saveOk() { memoryOk = true; try { sessionStorage.setItem(OK_KEY, '1'); } catch { /* depolama kapalı */ } }
+
 export default function Sagi({ lang }: { lang: Lang }) {
   const t = I18N[lang];
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]); // yalnızca sohbet; karşılama mesajı her zaman o anki dilde başta gösterilir
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const [ok, setOk] = useState(false);
+  const okBtn = useRef<HTMLButtonElement>(null);
   const loaded = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setMsgs(loadMsgs()); }, []);
+  useEffect(() => { setMsgs(loadMsgs()); setOk(loadOk()); }, []);
   // ilk çalışmada kaydetme: kayıtlı mesajlar henüz yüklenmeden boş listeyle üzerine yazılmasın
   useEffect(() => { if (!loaded.current) { loaded.current = true; return; } saveMsgs(msgs); }, [msgs]);
   useEffect(() => {
-    if (open) input.current?.focus();
+    if (open) (ok ? input.current : okBtn.current)?.focus();
     // Açılış gösterisi Sagi açıkken durur, kapanınca devam eder (components/show/engine.js dinler)
     window.dispatchEvent(new CustomEvent('sagi', { detail: { open } }));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -61,13 +71,13 @@ export default function Sagi({ lang }: { lang: Lang }) {
   const close = () => { setOpen(false); btn.current?.focus(); };
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
-    const text = q.trim(); if (!text || busy) return;
+    const text = q.trim(); if (!text || busy || !ok) return;
     setMsgs(m => [...m, { who: 'me', text }]); setQ(''); setBusy(true);
     let reply: string = t.sagiErrDown;
     try {
       const res = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: sessionId(), message: text, lang }),
+        body: JSON.stringify({ sessionId: sessionId(), message: text, lang, consent: true }),
       });
       const out = (await res.json().catch(() => ({}))) as { ok?: boolean; reply?: string; error?: string };
       if (res.ok && out.ok && out.reply) reply = out.reply;
@@ -92,11 +102,19 @@ export default function Sagi({ lang }: { lang: Lang }) {
           {busy && <div className="m bot typing">{t.sagiTyping}</div>}
         </div>
         <p className="sagi-note">{t.sagiNote}</p>
+        {!ok ? (
+          <div className="sagi-consent">
+            <p>{t.sagiConsentInfo}</p>
+            <p>{t.sagiConsentA}<Link href={href('kvkk', lang)} target="_blank">{t.sagiConsentLink}</Link>{t.sagiConsentB}</p>
+            <button ref={okBtn} type="button" onClick={() => { saveOk(); setOk(true); setTimeout(() => input.current?.focus()); }}>{t.sagiConsentBtn}</button>
+          </div>
+        ) : (
         <form className="sagi-form" onSubmit={send}>
           <input id="sagiIn" ref={input} autoComplete="off" aria-label={t.sagiPh} placeholder={t.sagiPh}
             value={q} onChange={e => setQ(e.target.value)} maxLength={500} />
           <button type="submit" disabled={busy} aria-disabled={busy}>{t.sagiSend}</button>
         </form>
+        )}
       </section>
       <button ref={btn} type="button" className="sagi-btn" aria-expanded={open} aria-controls="sagiPanel"
         aria-label={t.sagiOpen} onClick={() => setOpen(o => !o)}>

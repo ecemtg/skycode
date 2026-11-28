@@ -12,7 +12,8 @@ export type ChatInput = { sessionId: string; message: string; lang: 'tr' | 'en' 
 export function validateChat(b: Record<string, unknown>): { ok: true; data: ChatInput } | { ok: false } {
   const sessionId = typeof b.sessionId === 'string' ? b.sessionId.trim() : '';
   const message = typeof b.message === 'string' ? b.message.trim() : '';
-  if (!UUID.test(sessionId) || !message || message.length > MAX_MESSAGE) return { ok: false };
+  // KVKK: mesajlar Gemini'ye (yurt dışı) gider → Sagi penceresindeki açık rıza olmadan istek kabul edilmez
+  if (b.consent !== true || !UUID.test(sessionId) || !message || message.length > MAX_MESSAGE) return { ok: false };
   return { ok: true, data: { sessionId, message, lang: b.lang === 'en' ? 'en' : 'tr' } };
 }
 

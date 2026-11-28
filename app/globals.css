@@ -136,6 +136,11 @@ a{color:inherit}
 .sagi-log .typing{opacity:.7;font-style:italic}
 .sagi-form button:disabled{opacity:.5;cursor:default}
 .sagi-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.sagi-consent{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.5;color:#d4d2e2}
+.sagi-consent p{margin:0}
+.sagi-consent a{color:var(--link)}
+.sagi-consent button{font:inherit;font-size:13px;cursor:pointer;align-self:stretch;padding:9px 14px;border-radius:20px;border:1px solid var(--gold);background:var(--gold);color:#1a1408}
+.sagi-consent button:hover{filter:brightness(1.08)}
 .sagi-form input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:9px 14px}
 .sagi-form input:focus{outline:none;border-color:var(--gold)}
 .sagi-form button{all:unset;cursor:pointer;padding:0 14px;border-radius:20px;background:var(--gold);color:#1a1408;font-size:13px;font-weight:500}
