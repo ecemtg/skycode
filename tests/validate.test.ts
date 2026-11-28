@@ -53,6 +53,12 @@ describe('Form 1 (danışmanlık talebi) — sunucu kuralları', () => {
     expect(fieldsOf(validateOrder({ ...horary, question: 'kısa soru' }))).toContain('question');
     expect(fieldsOf(validateOrder({ ...horary, question: 'x'.repeat(1001) }))).toContain('question');
   });
+  test('Güneş Dönüşü: yorum dönemi sunucuda hesaplanıp talebe eklenir', () => {
+    const r = validateOrder({ ...birth, productId: 'skc-solar', livePlace: 'İstanbul' });
+    expect(r.ok && r.data.details.period).toBe('6 Aralık 2026 – 6 Aralık 2027');
+    const r2 = validateOrder(birth);
+    expect(r2.ok && r2.data.details).not.toHaveProperty('period');
+  });
   test('birden fazla hata birlikte döner', () => {
     expect(fieldsOf(validateOrder({ ...birth, name: '', email: 'abc', phone: '12', consent: false }))).toEqual(['name', 'email', 'phone', 'consent']);
   });

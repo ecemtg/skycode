@@ -1,4 +1,4 @@
-import { CONSULTS, RELATIONS, type ConsultKey, type InfoField } from '@/lib/consult';
+import { CONSULTS, RELATIONS, solarPeriod, type ConsultKey, type InfoField } from '@/lib/consult';
 import { okEmail, okPhone, okText, TEXT_MAX } from '@/lib/rules';
 
 // Sunucu tarafı kontrol: tarayıcıdaki kontrol atlatılabilir, bu yüzden her şey burada yeniden denetlenir.
@@ -71,7 +71,8 @@ export function validateOrder(b: Record<string, unknown>) {
       quantity: 1,
       source: source(b.source),
       lang: lang(b.lang),
-      details: { ...details, ...(key === 'horary' ? { askedAt: now } : {}) },
+      // horary: sorunun sorulduğu an; Güneş Dönüşü: formda gösterilen yorum dönemi (tabloda/e-postada da görünsün)
+      details: { ...details, ...(key === 'horary' ? { askedAt: now } : {}), ...(key === 'solar' ? { period: solarPeriod(details.birthDate!, 'tr') } : {}) },
       consent: true,
       submittedAt: now,
     },
