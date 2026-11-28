@@ -1,6 +1,6 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { ROUTES, type Lang } from '@/lib/routes';
 import { API_URL } from '@/api';
 import { hm, ymd } from '@/payload';
@@ -23,7 +23,7 @@ function Wrap({ label, error, children }: Base & { children: React.ReactNode }) 
 export function TextField({ label, error, ...input }: Base & TextInputProps) {
   return (
     <Wrap label={label} error={error}>
-      <TextInput placeholderTextColor={colors.muted} {...input} style={[f.input, input.multiline && { minHeight: 120, textAlignVertical: 'top' }, !!error && f.inputErr]} />
+      <TextInput placeholderTextColor={colors.muted} returnKeyType={input.multiline ? 'default' : 'done'} submitBehavior={input.multiline ? 'newline' : 'blurAndSubmit'} {...input} style={[f.input, input.multiline && { minHeight: 120, textAlignVertical: 'top' }, !!error && f.inputErr]} />
     </Wrap>
   );
 }
@@ -40,7 +40,7 @@ function PickerField({ label, error, value, onChange, mode, lang, placeholder }:
 
   return (
     <Wrap label={label} error={error}>
-      <Pressable onPress={() => { if (!value) set(current); setOpen((o) => !o); }} accessibilityRole="button" style={[f.input, !!error && f.inputErr]}>
+      <Pressable onPress={() => { Keyboard.dismiss(); if (!value) set(current); setOpen((o) => !o); }} accessibilityRole="button" style={[f.input, !!error && f.inputErr]}>
         <Text style={{ fontFamily: fonts.body, fontSize: 16, color: value ? colors.text : colors.muted }}>{shown}</Text>
       </Pressable>
       {open && (
@@ -78,7 +78,7 @@ export function SelectField({ label, error, value, onChange, options }: Base & {
     <Wrap label={label} error={error}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {options.map((o) => (
-          <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="radio" accessibilityState={{ selected: value === o.value }}
+          <Pressable key={o.value} onPress={() => { Keyboard.dismiss(); onChange(o.value); }} accessibilityRole="radio" accessibilityState={{ selected: value === o.value }}
             style={[f.opt, value === o.value && { borderColor: colors.gold }, !!error && !value && f.inputErr]}>
             <Text style={{ fontFamily: fonts.body, fontSize: 15, color: value === o.value ? colors.gold : colors.text }}>{o.label}</Text>
           </Pressable>
@@ -93,7 +93,7 @@ export function ConsentField({ value, onChange, error, lang, text }: { value: bo
   return (
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-        <Pressable onPress={() => onChange(!value)} accessibilityRole="checkbox" accessibilityState={{ checked: value }} hitSlop={8}
+        <Pressable onPress={() => { Keyboard.dismiss(); onChange(!value); }} accessibilityRole="checkbox" accessibilityState={{ checked: value }} hitSlop={8}
           style={[f.box, value && { backgroundColor: colors.gold, borderColor: colors.gold }, !!error && f.inputErr]}>
           {value && <Text style={{ color: colors.bg, fontSize: 14, lineHeight: 16 }}>✓</Text>}
         </Pressable>

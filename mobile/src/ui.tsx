@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, type TextProps } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, type TextProps } from 'react-native';
 import { colors, fonts } from '@/theme';
 
 // Ortak görünüm parçaları: kaydırılabilir ekran (klavye alanları örtmesin), başlıklar, düğmeler.
@@ -7,7 +7,7 @@ import { colors, fonts } from '@/theme';
 export function Screen({ children }: { children: ReactNode }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
-      <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>{children}</ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -20,7 +20,7 @@ export const Tag = (p: TextProps) => <Text {...p} style={[s.tag, p.style]} />;
 export function Button({ label, onPress, busy, kind = 'gold' }: { label: string; onPress: () => void; busy?: boolean; kind?: 'gold' | 'line' }) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => { Keyboard.dismiss(); onPress(); }}
       disabled={busy}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!busy, busy: !!busy }}
