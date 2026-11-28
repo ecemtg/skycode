@@ -146,7 +146,9 @@ export function solarPeriod(birthDate: string, lang: Lang, now = new Date()) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   let next = now.getFullYear();
   if (bday(next) < today) next++; // bu yılki doğum günü geçtiyse bir sonraki gelecek yıl
-  const limit = new Date(today); limit.setMonth(limit.getMonth() + SOLAR_MIN_MONTHS);
+  // bugün + 3 ay; ay sonunda taşmasın (30 Kasım + 3 ay = 28 Şubat, 2 Mart değil)
+  const lm = today.getMonth() + SOLAR_MIN_MONTHS;
+  const limit = new Date(today.getFullYear(), lm, Math.min(today.getDate(), new Date(today.getFullYear(), lm + 1, 0).getDate()));
   const start = bday(next) > limit ? next - 1 : next;
   const fmt = new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   return `${fmt.format(bday(start))} – ${fmt.format(bday(start + 1))}`;
