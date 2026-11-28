@@ -7,12 +7,12 @@ import { href, type Lang } from '@/lib/routes';
 import { PAGES } from '@/lib/ui';
 import { WaIcon } from './OrderForm';
 import { sendForm, type SendError } from '@/lib/send';
+import { EMAIL_MAX, okEmail, okText, TEXT_MAX } from '@/lib/rules';
 
 // Form 2: İletişim formu (sayfanın içinde, pop-up değil).
 // "Konu" seçimi danışmanlık paket kimliğini taşır (n8n'de doğrulanacak); genel sorular için "general".
 // Önce tarayıcıda kontrol edilir, sonra /api/contact'a gönderilir (sunucuda tekrar kontrol + n8n).
 type Key = 'name' | 'email' | 'topic' | 'message' | 'consent';
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ORDER: ConsultKey[] = ['birth', 'solar', 'synastry', 'horary'];
 
 const T = {
@@ -74,10 +74,10 @@ export default function ContactForm({ lang }: { lang: Lang }) {
 
   function validate() {
     const e: Partial<Record<Key, string>> = {};
-    if (v.name.trim().length < 3) e.name = t.err.name;
-    if (!EMAIL.test(v.email.trim())) e.email = t.err.email;
+    if (!okText(v.name, 3)) e.name = t.err.name;
+    if (!okEmail(v.email)) e.email = t.err.email;
     if (!v.topic) e.topic = t.err.topic;
-    if (v.message.trim().length < 10) e.message = t.err.message;
+    if (!okText(v.message, 10, 2000)) e.message = t.err.message;
     if (!consent) e.consent = t.err.consent;
     return e;
   }
@@ -123,12 +123,12 @@ export default function ContactForm({ lang }: { lang: Lang }) {
             <div className="grid">
               <div className={cls('name')}>
                 <label htmlFor="c-name">{t.name}{req}</label>
-                <input {...aria('name')} value={v.name} onChange={set('name')} autoComplete="name" />
+                <input {...aria('name')} maxLength={TEXT_MAX} value={v.name} onChange={set('name')} autoComplete="name" />
                 {msg('name')}
               </div>
               <div className={cls('email')}>
                 <label htmlFor="c-email">{t.email}{req}</label>
-                <input {...aria('email')} type="email" inputMode="email" autoComplete="email" value={v.email} onChange={set('email')} />
+                <input {...aria('email')} type="email" maxLength={EMAIL_MAX} inputMode="email" autoComplete="email" value={v.email} onChange={set('email')} />
                 {msg('email')}
               </div>
               <div className={cls('topic', true)}>

@@ -1,5 +1,6 @@
 import { CONSULTS, RELATIONS, type ConsultKey, type InfoField } from '@/lib/consult';
 import type { Lang } from '@/lib/routes';
+import { okEmail, okPhone, okText } from '@/lib/rules';
 
 // Formdan sunucuya giden veri ve gönderim öncesi kontrol.
 // Kurallar sitenin sunucusundaki kontrolle (lib/server/validate.ts) aynıdır; testler bu ikisinin uyumunu denetler.
@@ -19,12 +20,8 @@ export const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 export type OrderValues = Partial<Record<InfoField | 'email' | 'phone', string>> & { consent: boolean };
 export type ContactValues = { name: string; email: string; topic: string; message: string; consent: boolean };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const str = (x?: string) => (x ?? '').trim();
-const okEmail = (v: string) => v.length <= 254 && EMAIL.test(v);
-const okPhone = (v: string) => /^\+?\d{10,15}$/.test(v.replace(/[\s()-]/g, ''));
-const okText = (v: string, min: number, max = 120) => v.length >= min && v.length <= max;
 
 function okDate(s: string) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);

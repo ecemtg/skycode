@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { FORM, RELATIONS, formatPrice, solarPeriod, waLink, type Consult, type InfoField } from '@/lib/consult';
 import { sendForm, type SendError } from '@/lib/send';
+import { EMAIL_MAX, okEmail, okPhone, okText, TEXT_MAX } from '@/lib/rules';
 import { href, type Lang } from '@/lib/routes';
 import TimeInput, { TIME_RE } from './TimeInput';
 import DateInput, { toISO } from './DateInput';
@@ -32,7 +33,6 @@ const SPEC: Record<InfoField, { kind: Kind; min?: number; wide?: boolean }> = {
 };
 const LABEL: Partial<Record<InfoField, InfoField>> = { p2BirthDate: 'birthDate', p2BirthTime: 'birthTime', p2BirthPlace: 'birthPlace' };
 const PLACE_PH: InfoField[] = ['birthPlace', 'livePlace', 'p2BirthPlace', 'askPlace'];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const empty = () => ({ email: '', phone: '' }) as Record<Key, string>;
 
 export const WaIcon = () => (
@@ -72,12 +72,12 @@ export default function OrderForm({ c, lang, title, initial }: { c: Consult; lan
       const bad =
         s.kind === 'date' ? !toISO(x) || toISO(x) < '1900-01-01' || toISO(x) > today :
         s.kind === 'time' ? !TIME_RE.test(x) :
-        s.kind === 'text' || s.kind === 'textarea' ? x.length < (s.min ?? 1) :
+        s.kind === 'text' || s.kind === 'textarea' ? !okText(x, s.min ?? 1, s.kind === 'textarea' ? 1000 : TEXT_MAX) :
         !x;
       if (bad) e[k] = f.err[k];
     }
-    if (!EMAIL.test(val('email').trim())) e.email = f.err.email;
-    if (!/^\d{10,15}$/.test(val('phone').replace(/[\s()+-]/g, ''))) e.phone = f.err.phone;
+    if (!okEmail(val('email'))) e.email = f.err.email;
+    if (!okPhone(val('phone'))) e.phone = f.err.phone;
     if (!consent) e.consent = f.err.consent;
     return e;
   }
@@ -110,11 +110,11 @@ export default function OrderForm({ c, lang, title, initial }: { c: Consult; lan
 
   function input(k: Key) {
     const common = { ...aria(k), value: val(k), onChange: set(k) };
-    if (k === 'email') return <input {...common} type="email" autoComplete="email" inputMode="email" />;
+    if (k === 'email') return <input {...common} type="email" autoComplete="email" inputMode="email" maxLength={EMAIL_MAX} />;
     if (k === 'phone') return <input {...common} type="tel" autoComplete="tel" inputMode="tel" placeholder={f.phonePh} />;
     const s = SPEC[k];
     if (s.kind === 'date') return <DateInput {...aria(k)} lang={lang} value={val(k)} onValue={setVal(k)} />;
-    if (s.kind === 'time') return <TimeInput {...aria(k)} value={val(k)} onValue={setVal(k)} />;
+    if (s.kind === 'time') return <TimeInput {...aria(k)} value={val(k)} onValue={setVal(k)} placeholder={lang === 'tr' ? 'SS:DD' : 'HH:MM'} />;
     if (s.kind === 'textarea') return <textarea {...common} rows={4} maxLength={1000} placeholder={f.questionPh} />;
     if (s.kind === 'select') return (
       <select {...common}>
@@ -122,7 +122,7 @@ export default function OrderForm({ c, lang, title, initial }: { c: Consult; lan
         {f.relations.map((r) => <option key={r} value={r}>{r}</option>)}
       </select>
     );
-    return <input {...common} autoComplete={k === 'name' ? 'name' : undefined} placeholder={PLACE_PH.includes(k) ? f.birthPlacePh : undefined} />;
+    return <input {...common} maxLength={TEXT_MAX} autoComplete={k === 'name' ? 'name' : undefined} placeholder={PLACE_PH.includes(k) ? f.birthPlacePh : undefined} />;
   }
 
   function field(k: Key) {

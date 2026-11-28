@@ -1,15 +1,15 @@
 import { CONSULTS, RELATIONS, type ConsultKey, type InfoField } from '@/lib/consult';
+import { okEmail, okPhone, okText, TEXT_MAX } from '@/lib/rules';
 
 // Sunucu tarafı kontrol: tarayıcıdaki kontrol atlatılabilir, bu yüzden her şey burada yeniden denetlenir.
 // Geçersiz alanların adları döner; tarayıcı bu adlara göre kendi dilindeki uyarıyı gösterir.
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const SOURCES = ['web', 'mobile'] as const;
 export type Source = (typeof SOURCES)[number];
 
 type Rule = { kind: 'text'; min: number; max: number } | { kind: 'date' } | { kind: 'time' } | { kind: 'select' };
-const T = (min: number, max = 120): Rule => ({ kind: 'text', min, max });
+const T = (min: number, max = TEXT_MAX): Rule => ({ kind: 'text', min, max });
 
 const RULES: Record<InfoField, Rule> = {
   name: T(3), birthDate: { kind: 'date' }, birthTime: { kind: 'time' }, birthPlace: T(2), livePlace: T(2),
@@ -32,11 +32,9 @@ function check(rule: Rule, v: string) {
   if (rule.kind === 'date') return okDate(v);
   if (rule.kind === 'time') return TIME.test(v);
   if (rule.kind === 'select') return (RELATIONS as readonly string[]).includes(v);
-  return v.length >= rule.min && v.length <= rule.max;
+  return okText(v, rule.min, rule.max);
 }
 
-const okEmail = (v: string) => v.length <= 254 && EMAIL.test(v);
-const okPhone = (v: string) => /^\+?\d{10,15}$/.test(v.replace(/[\s()-]/g, ''));
 const lang = (x: unknown) => (x === 'en' ? 'en' : 'tr');
 const source = (x: unknown): Source => ((SOURCES as readonly string[]).includes(x as string) ? (x as Source) : 'web');
 
@@ -85,10 +83,10 @@ export function validateContact(b: Record<string, unknown>) {
   const fields: string[] = [];
   const name = str(b.name), email = str(b.email).toLowerCase(), message = str(b.message), topic = str(b.topic);
   const c = Object.values(CONSULTS).find((x) => x.id === topic);
-  if (name.length < 3 || name.length > 120) fields.push('name');
+  if (!okText(name, 3)) fields.push('name');
   if (!okEmail(email)) fields.push('email');
   if (topic !== 'general' && !c) fields.push('topic');
-  if (message.length < 10 || message.length > 2000) fields.push('message');
+  if (!okText(message, 10, 2000)) fields.push('message');
   if (b.consent !== true) fields.push('consent');
   if (fields.length) return { ok: false, fields } as const;
 
