@@ -39,7 +39,6 @@ export default function BeautyCalendar({ lang }: { lang: Lang }) {
           </button>
         ))}
       </div>
-      <p className="voc-hint">{t.beauty[act].why} · {rule.phase === 'wax' ? t.wax : t.wane}</p>
       {st && 'err' in st ? <p className="ev-tz">{t.err}</p> : (
         <div className={'voc-cal' + (ok ? '' : ' loading')} role="grid" aria-busy={!ok}>
           {t.week.map(w => <div key={w} className="wd" role="columnheader">{w}</div>)}

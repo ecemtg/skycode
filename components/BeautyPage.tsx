@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { SIGNS } from '@/lib/content';
 import { trNow, vocByDay } from '@/lib/voc';
 import { BEAUTY, beautyScore } from '@/lib/beauty';
 import { VOC_TEXT } from '@/lib/voc-text';
@@ -57,9 +56,7 @@ export default function BeautyPage({ lang }: { lang: Lang }) {
               <li key={r.id}>
                 <div className="bl-head">
                   <h3><span aria-hidden="true">{r.sym}&#xFE0E;</span> {t.beauty[r.id].n}</h3>
-                  <span className="rule">{r.phase === 'wax' ? t.wax : t.wane} · {t.best}: {r.best.map(i => SIGNS[lang][i]).join(', ')}</span>
                 </div>
-                <p className="why">{t.beauty[r.id].why}</p>
                 <p className="days best"><b>★ {t.best}</b><span>{dayList(best)}{best.length > 0 && ` ${month}`}</span></p>
                 <p className="days"><b>{t.good}</b><span>{dayList(good)}{good.length > 0 && ` ${month}`}</span></p>
               </li>
