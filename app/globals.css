@@ -512,3 +512,4 @@ a{color:inherit}
 .voc-table .btag.best{border-color:var(--gold);color:var(--gold)}
 .voc-table .warn-line{display:block;color:var(--link)}
 .voc-table tr.is-today td:first-child{color:var(--gold)}
+.voc-month{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}

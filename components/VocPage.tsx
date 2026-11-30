@@ -6,13 +6,13 @@ import { dayKey, trNow, vocPeriods } from '@/lib/voc';
 import { VOC_TEXT } from '@/lib/voc-text';
 import { href, type Lang } from '@/lib/routes';
 import { PAGES } from '@/lib/ui';
-import { MonthNav, fmtTime, useVoc, type Voc } from './VocCalendar';
+import { fmtMonth, fmtTime, useVoc, type Voc } from './VocCalendar';
 
 // Ay Boşlukta sayfası: şu an durumu, ne demek, neler yapılır/yapılmaz, aylık tablo.
-// Ana sayfa takviminden #YYYY-AA-GG ile gelinirse o ay açılır ve o günün satırları vurgulanır.
+// Ana sayfa takviminden #YYYY-AA-GG ile gelinirse o günün satırları vurgulanır. Yalnız içinde bulunduğumuz ay gösterilir.
 export default function VocPage({ lang }: { lang: Lang }) {
   const t = VOC_TEXT[lang];
-  const [{ y, m }, setYM] = useState(trNow());
+  const { y, m } = trNow(); // yalnız içinde bulunduğumuz ay (kullanıcı kararı)
   const [sel, setSel] = useState<string | null>(null);
   const [now, setNow] = useState<{ cur?: Voc; next?: Voc } | null>(null);
   const st = useVoc(y, m);
@@ -24,7 +24,7 @@ export default function VocPage({ lang }: { lang: Lang }) {
   useEffect(() => {
     const read = () => {
       const h = decodeURIComponent(location.hash.slice(1));
-      if (/^\d{4}-\d{2}-\d{2}$/.test(h)) { setSel(h); setYM({ y: +h.slice(0, 4), m: +h.slice(5, 7) - 1 }); }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(h)) { setSel(h); }
     };
     read(); addEventListener('hashchange', read);
     return () => removeEventListener('hashchange', read);
@@ -72,7 +72,7 @@ export default function VocPage({ lang }: { lang: Lang }) {
       <p className="voc-note">{t.note}</p>
 
       <section id="tablo">
-        <div className="voc-th"><h2>{t.tableTitle}</h2><MonthNav lang={lang} y={y} m={m} set={(y, m) => { setYM({ y, m }); setSel(null); }} /></div>
+        <div className="voc-th"><h2>{t.tableTitle}</h2><span className="voc-month">{fmtMonth(lang, y, m)}</span></div>
         {st && 'err' in st ? <p>{t.err}</p> : !st ? <p className="voc-wait">{t.empty}</p> : (
           <div className="voc-scroll">
             <table className="voc-table">

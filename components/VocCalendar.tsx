@@ -56,7 +56,7 @@ export function gridInfo(y: number, m: number) {
 // Ana sayfa bölümü: aylık takvim, boşluk olan günler işaretli; güne dokununca Ay Boşlukta sayfasına (o güne) gider
 export default function VocCalendar({ lang }: { lang: Lang }) {
   const t = VOC_TEXT[lang], now = trNow();
-  const [{ y, m }, setYM] = useState(now);
+  const { y, m } = now; // yalnız içinde bulunduğumuz ay (kullanıcı kararı)
   const st = useVoc(y, m, 1500);
   const ft = fmtTime(lang);
   const byDay: Record<string, Seg[]> = st && !('err' in st) ? vocByDay(st.periods, y, m) as Record<string, Seg[]> : {};
@@ -70,7 +70,7 @@ export default function VocCalendar({ lang }: { lang: Lang }) {
     <section className="voc-home" aria-labelledby="voc-h">
       <div className="sec-head">
         <div><h2 id="voc-h">{t.calTitle}</h2><p>{t.calHint}</p></div>
-        <MonthNav lang={lang} y={y} m={m} set={(y, m) => setYM({ y, m })} />
+        <span className="voc-month">{fmtMonth(lang, y, m)}</span>
       </div>
       {st && 'err' in st ? <p className="ev-tz">{t.err}</p> : (
         <div className={'voc-cal' + (st ? '' : ' loading')} role="grid" aria-busy={!st}>
