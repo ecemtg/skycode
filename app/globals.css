@@ -494,3 +494,21 @@ a{color:inherit}
 .voc-table tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .voc-page .voc-method{margin-top:12px;font-size:12.5px;color:var(--muted)}
 .voc-wait{color:var(--muted)}
+
+/* Güzellik takvimi */
+.voc-hint{margin:0;font-size:13.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:7px 13px;border:1px solid var(--line);border-radius:20px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.chips button span{color:var(--gold)}
+.chips button:hover{border-color:rgba(217,183,122,.5);color:var(--ink)}
+.chips button[aria-pressed="true"]{border-color:var(--gold);background:rgba(217,183,122,.12);color:var(--ink)}
+.voc-cal .day.best{border-color:var(--gold);background:linear-gradient(160deg,rgba(217,183,122,.3),rgba(17,19,42,.9) 75%)}
+.voc-cal .day b i{font-style:normal;color:var(--gold)}
+.voc-cal .day small.warn{color:var(--link)}
+.voc-table.wrap td{white-space:normal;vertical-align:top}
+.voc-table .sub{font-size:13px;color:var(--muted)}
+.voc-table td b{font-weight:500;color:var(--ink)}
+.voc-table .btag{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border:1px solid var(--line);border-radius:14px;font-size:12.5px;white-space:nowrap}
+.voc-table .btag.best{border-color:var(--gold);color:var(--gold)}
+.voc-table .warn-line{display:block;color:var(--link)}
+.voc-table tr.is-today td:first-child{color:var(--gold)}

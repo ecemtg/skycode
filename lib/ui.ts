@@ -46,6 +46,10 @@ export const PAGES: Record<RouteKey, Record<Lang, { title: string; desc: string 
     tr: { title: 'Ay Boşlukta Takvimi', desc: 'Ay ne zaman boşlukta? Aylık takvim, ne anlama geldiği, bu sürede neler yapılır ve neler yapılmaz.' },
     en: { title: 'Void of Course Moon Calendar', desc: 'When is the Moon void of course? A monthly calendar, what it means, and what to do and avoid.' },
   },
+  beauty: {
+    tr: { title: 'Güzellik Takvimi', desc: 'Ay takvimine göre saç kesimi, saç boyama, tüy alma, cilt ve tırnak bakımı için uygun günler.' },
+    en: { title: 'Beauty Calendar', desc: 'Good days by the Moon for haircuts, hair colouring, hair removal, skin and nail care.' },
+  },
   blog: {
     tr: { title: 'Blog Yazıları', desc: 'Retrolar, tutulmalar, burçlar ve gezegenler üzerine yazılar.' },
     en: { title: 'Blog Posts', desc: 'Articles on retrogrades, eclipses, signs and planets.' },

@@ -16,6 +16,7 @@ export const ROUTES = {
   planets:  { tr: '/gezegenler',                         en: '/en/planets' },
   node:     { tr: '/kuzey-ay-dugumu',                    en: '/en/north-node' },
   voc:      { tr: '/ay-boslukta',                        en: '/en/void-of-course-moon' },
+  beauty:   { tr: '/guzellik-takvimi',                   en: '/en/beauty-calendar' },
   blog:     { tr: '/blog',                               en: '/en/blog' },
   contact:  { tr: '/iletisim',                           en: '/en/contact' },
   kvkk:     { tr: '/kvkk',                               en: '/en/data-protection' },

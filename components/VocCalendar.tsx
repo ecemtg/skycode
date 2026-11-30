@@ -3,20 +3,23 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { monthBounds, trNow, vocByDay, vocPeriods } from '@/lib/voc';
 import { VOC_TEXT } from '@/lib/voc-text';
+import { moonDays } from '@/lib/beauty';
 import { href, type Lang } from '@/lib/routes';
 
 export type Voc = { start: Date; end: Date; sign: number };
-type Seg = { from: number; to: number; startsHere: boolean; endsHere: boolean };
+export type Seg = { from: number; to: number; startsHere: boolean; endsHere: boolean };
+export type MoonDay = { phase: 'wax' | 'wane'; sign: number; vocMin: number };
 
 // Bir ayın boşluk dönemleri, tarayıcıda hesaplanır (Astronomy Engine). delay: ana sayfada gösteri takılmasın diye
 export function useVoc(y: number, m: number, delay = 0) {
-  const [st, setSt] = useState<{ key: string; periods: Voc[] } | { err: true } | null>(null);
+  const [st, setSt] = useState<{ key: string; periods: Voc[]; days: Record<string, MoonDay> } | { err: true } | null>(null);
   useEffect(() => {
     const id = setTimeout(async () => {
       try {
         const A = await import('astronomy-engine');
         const [a, z] = monthBounds(y, m);
-        setSt({ key: `${y}-${m}`, periods: vocPeriods(A, a, z) as Voc[] });
+        const periods = vocPeriods(A, a, z) as Voc[];
+        setSt({ key: `${y}-${m}`, periods, days: moonDays(A, y, m, periods) as Record<string, MoonDay> });
       } catch { setSt({ err: true }); }
     }, delay);
     return () => clearTimeout(id);
@@ -38,6 +41,16 @@ export function MonthNav({ lang, y, m, set }: { lang: Lang; y: number; m: number
       <button type="button" onClick={() => go(1)} aria-label={t.next}>›</button>
     </div>
   );
+}
+
+// Takvim ızgarası için: ayın gün sayısı, baştaki boş kutular (Pazartesi başlangıç), gün anahtarı, bugün
+export function gridInfo(y: number, m: number) {
+  return {
+    days: new Date(Date.UTC(y, m + 1, 0)).getUTCDate(),
+    lead: (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7,
+    key: (d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+    today: new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10),
+  };
 }
 
 // Ana sayfa bölümü: aylık takvim, boşluk olan günler işaretli; güne dokununca Ay Boşlukta sayfasına (o güne) gider
