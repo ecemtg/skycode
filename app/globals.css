@@ -495,7 +495,24 @@ a{color:inherit}
 .voc-page .voc-method{margin-top:12px;font-size:12.5px;color:var(--muted)}
 .voc-wait{color:var(--muted)}
 
-/* Güzellik takvimi */
+/* Güzellik takvimi sayfası */
+.beauty-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.beauty-list li{padding:18px 20px;border:1px solid var(--line);border-radius:8px;background:var(--bg2)}
+.bl-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+.bl-head h3{margin:0;font-family:var(--display);font-weight:500;font-size:23px}
+.bl-head h3 span{color:var(--gold)}
+.bl-head .rule{font-size:12.5px;color:var(--muted)}
+.beauty-list .why{margin:4px 0 12px;font-size:14px;color:var(--muted)}
+.beauty-list .days{display:flex;gap:14px;margin:6px 0 0;font-size:15px;line-height:1.6;color:#d4d2e2;font-variant-numeric:tabular-nums}
+.beauty-list .days b{flex:none;width:68px;font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:4px}
+.beauty-list .days.best b,.beauty-list .days.best span{color:var(--gold)}
+.beauty-list .none{color:var(--muted)}
+.beauty-list .today{text-decoration:underline;text-underline-offset:3px}
+.beauty-list .moon{position:relative;margin-left:2px;font-size:11px;color:var(--link);text-decoration:none;cursor:help;vertical-align:super}
+.beauty-list .moon .tip{display:none;position:absolute;bottom:130%;left:50%;transform:translateX(-50%);padding:5px 9px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:12px;white-space:nowrap;z-index:2}
+.beauty-list .moon:hover .tip,.beauty-list .moon:focus .tip{display:block}
+.voc-month{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+/* Güzellik takvimi (ana sayfa) */
 .voc-hint{margin:0;font-size:13.5px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{padding:7px 13px;border:1px solid var(--line);border-radius:20px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
@@ -505,11 +522,3 @@ a{color:inherit}
 .voc-cal .day.best{border-color:var(--gold);background:linear-gradient(160deg,rgba(217,183,122,.3),rgba(17,19,42,.9) 75%)}
 .voc-cal .day b i{font-style:normal;color:var(--gold)}
 .voc-cal .day small.warn{color:var(--link)}
-.voc-table.wrap td{white-space:normal;vertical-align:top}
-.voc-table .sub{font-size:13px;color:var(--muted)}
-.voc-table td b{font-weight:500;color:var(--ink)}
-.voc-table .btag{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border:1px solid var(--line);border-radius:14px;font-size:12.5px;white-space:nowrap}
-.voc-table .btag.best{border-color:var(--gold);color:var(--gold)}
-.voc-table .warn-line{display:block;color:var(--link)}
-.voc-table tr.is-today td:first-child{color:var(--gold)}
-.voc-month{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
