@@ -25,8 +25,8 @@ export default function Chrome({ lang, children }: { lang: Lang; children: React
   }, [open]);
 
   const nav: [Parameters<typeof href>[0], string][] = [
-    ['consult', t.navConsult], ['chart', t.navChart], ['signs', t.navSigns], ['planets', t.navPlanets],
-    ['voc', t.navVoc], ['beauty', t.navBeauty], ['node', t.navNode], ['blog', t.navBlog], ['contact', t.navContact],
+    ['consult', t.navConsult], ['chart', t.navChart], ['voc', t.navVoc], ['beauty', t.navBeauty],
+    ['signs', t.navSigns], ['planets', t.navPlanets], ['node', t.navNode], ['blog', t.navBlog], ['contact', t.navContact],
   ];
 
   return (
