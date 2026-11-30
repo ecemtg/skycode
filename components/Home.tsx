@@ -1,6 +1,7 @@
 import Show from './show/Show';
 import Consultations from './Consultations';
 import ChartCta from './ChartCta';
+import SkyBand from './SkyBand';
 import SkyEvents from './SkyEvents';
 import VocCalendar from './VocCalendar';
 import BeautyCalendar from './BeautyCalendar';
@@ -14,6 +15,7 @@ export default function Home({ lang }: { lang: Lang }) {
       <Show lang={lang} />
       <section className="below" id="danismanlik">
         <div className="wrap">
+          <SkyBand lang={lang} />
           <ChartCta lang={lang} />
           <Consultations lang={lang} />
           <SkyEvents lang={lang} />
