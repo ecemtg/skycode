@@ -7,7 +7,8 @@ import VocCalendar from './VocCalendar';
 import BeautyCalendar from './BeautyCalendar';
 import type { Lang } from '@/lib/routes';
 
-// Ana sayfa: açılış gösterisi → ücretsiz harita daveti → danışmanlıklar → yaklaşan gökyüzü olayları → Ay boşlukta takvimi → güzellik takvimi
+// Ana sayfa: açılış gösterisi → mevsim + günün mottosu → ücretsiz harita daveti → yaklaşan gökyüzü olayları
+// → Ay boşlukta takvimi → güzellik takvimi → danışmanlıklar (kapanış; günlük içeriğe gelenler satış bölümünü geçmek zorunda kalmasın)
 export default function Home({ lang }: { lang: Lang }) {
   return (
     <>
@@ -17,10 +18,10 @@ export default function Home({ lang }: { lang: Lang }) {
         <div className="wrap">
           <SkyBand lang={lang} />
           <ChartCta lang={lang} />
-          <Consultations lang={lang} />
           <SkyEvents lang={lang} />
           <VocCalendar lang={lang} />
           <BeautyCalendar lang={lang} />
+          <Consultations lang={lang} />
         </div>
       </section>
     </>
