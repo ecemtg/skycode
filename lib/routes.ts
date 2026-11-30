@@ -15,6 +15,7 @@ export const ROUTES = {
   signs:    { tr: '/burclar',                            en: '/en/signs' },
   planets:  { tr: '/gezegenler',                         en: '/en/planets' },
   node:     { tr: '/kuzey-ay-dugumu',                    en: '/en/north-node' },
+  voc:      { tr: '/ay-boslukta',                        en: '/en/void-of-course-moon' },
   blog:     { tr: '/blog',                               en: '/en/blog' },
   contact:  { tr: '/iletisim',                           en: '/en/contact' },
   kvkk:     { tr: '/kvkk',                               en: '/en/data-protection' },

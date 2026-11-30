@@ -2,9 +2,10 @@ import Show from './show/Show';
 import Consultations from './Consultations';
 import ChartCta from './ChartCta';
 import SkyEvents from './SkyEvents';
+import VocCalendar from './VocCalendar';
 import type { Lang } from '@/lib/routes';
 
-// Ana sayfa: açılış gösterisi → ücretsiz harita daveti → danışmanlıklar → yaklaşan gökyüzü olayları
+// Ana sayfa: açılış gösterisi → ücretsiz harita daveti → danışmanlıklar → yaklaşan gökyüzü olayları → Ay boşlukta takvimi
 export default function Home({ lang }: { lang: Lang }) {
   return (
     <>
@@ -15,6 +16,7 @@ export default function Home({ lang }: { lang: Lang }) {
           <ChartCta lang={lang} />
           <Consultations lang={lang} />
           <SkyEvents lang={lang} />
+          <VocCalendar lang={lang} />
         </div>
       </section>
     </>

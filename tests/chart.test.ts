@@ -35,6 +35,13 @@ describe('doğum haritası (İstanbul, 6 Aralık 1990 14:30)', () => {
     expect(c.asc).toBeCloseTo(35.85, 0);
     expect(c.mc).toBeCloseTo(289.88, 0);
   });
+  test('gezegenler Güneş ile aynı çerçevede (tarihin ekliptiği, fazladan presesyon yok)', () => {
+    // Ecliptic(GeoVector(Sun)) ile SunPosition aynı çıkıyorsa Ecliptic() zaten tarihin ekliptiğidir;
+    // eskiden üstüne presesyon ekleniyordu → gezegenler ~0,37° (2026) kayıyordu
+    const t = A.MakeTime(new Date('1990-12-06T12:30:00Z'));
+    expect(A.Ecliptic(A.GeoVector(A.Body.Sun, t, true)).elon).toBeCloseTo(A.SunPosition(t).elon, 2);
+    expect(lon('Mars').lon).toBeCloseTo(A.Ecliptic(A.GeoVector(A.Body.Mars, t, true)).elon, 4);
+  });
   test('element ve nitelik toplamı 18 (MC dahil)', () => {
     expect(elementScores(c)).toEqual({ fire: 8, earth: 8, air: 1, water: 1 });
     expect(modeScores(c)).toEqual({ cardinal: 5, fixed: 8, mutable: 5 });

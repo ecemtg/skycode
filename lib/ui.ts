@@ -42,6 +42,10 @@ export const PAGES: Record<RouteKey, Record<Lang, { title: string; desc: string 
     tr: { title: 'Kuzey Ay Düğümü', desc: 'Ruhun bu hayattaki yönü: Kuzey Ay Düğümü nedir, haritada nasıl okunur?' },
     en: { title: 'North Node', desc: 'The direction of the soul in this life: what the North Node is and how to read it.' },
   },
+  voc: {
+    tr: { title: 'Ay Boşlukta Takvimi', desc: 'Ay ne zaman boşlukta? Aylık takvim, ne anlama geldiği, bu sürede neler yapılır ve neler yapılmaz.' },
+    en: { title: 'Void of Course Moon Calendar', desc: 'When is the Moon void of course? A monthly calendar, what it means, and what to do and avoid.' },
+  },
   blog: {
     tr: { title: 'Blog Yazıları', desc: 'Retrolar, tutulmalar, burçlar ve gezegenler üzerine yazılar.' },
     en: { title: 'Blog Posts', desc: 'Articles on retrogrades, eclipses, signs and planets.' },

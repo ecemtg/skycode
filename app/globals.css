@@ -440,3 +440,57 @@ a{color:inherit}
   .sign-jump .nm{display:none}
   .sign .glyph{width:60px;height:60px;font-size:30px}
 }
+
+/* Ay Boşlukta takvimi (ana sayfa) */
+.voc-home{display:flex;flex-direction:column;gap:18px;margin-top:20px}
+.voc-nav{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.voc-nav span{min-width:9.5em;text-align:center}
+.voc-nav button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--gold);font-size:18px;line-height:1;cursor:pointer;transition:border-color .2s,background .2s}
+.voc-nav button:hover{border-color:var(--gold);background:rgba(217,183,122,.08)}
+.voc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;transition:opacity .3s}
+.voc-cal.loading{opacity:.4}
+.voc-cal .wd{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:4px}
+.voc-cal .day{display:flex;flex-direction:column;gap:3px;min-height:74px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--muted);text-decoration:none;min-width:0}
+.voc-cal .day b{font-weight:400;font-size:14px;font-variant-numeric:tabular-nums}
+.voc-cal .day small{font-size:11px;line-height:1.3;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voc-cal .day.on{border-color:rgba(217,183,122,.45);background:linear-gradient(160deg,rgba(217,183,122,.14),rgba(17,19,42,.9) 70%);color:var(--ink);transition:transform .15s,border-color .2s}
+.voc-cal .day.on:hover,.voc-cal .day.on:focus-visible{border-color:var(--gold);transform:translateY(-2px)}
+.voc-cal .day.today b{display:inline-grid;place-items:center;width:24px;height:24px;margin:-3px 0 0 -4px;border-radius:50%;background:var(--ink);color:var(--bg)}
+.voc-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin:0;font-size:13px;color:var(--muted)}
+.voc-foot a{color:var(--link)}
+@media (max-width:620px){
+  .voc-cal{gap:4px}
+  .voc-cal .day{min-height:52px;padding:6px 5px;align-items:center}
+  .voc-cal .day small{display:none}
+  .voc-cal .day.on::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:2px}
+  .voc-cal .day.today b{margin:0}
+}
+
+/* Ay Boşlukta sayfası */
+.voc-page section{margin-top:34px}
+.voc-page h2{font-family:var(--display);font-weight:500;font-size:clamp(24px,3vw,30px);margin:0 0 12px}
+.voc-page section p{font-size:16px;line-height:1.75;color:#d4d2e2;margin:0 0 12px}
+.voc-now{display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);font-size:15px;color:var(--ink);margin:0}
+.voc-now .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#6fcf97}
+.voc-now.in{border-color:rgba(217,183,122,.5)}
+.voc-now.in .dot{background:var(--gold);box-shadow:0 0 0 4px rgba(217,183,122,.18)}
+.voc-dd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.voc-dd>div{padding:18px 20px;border:1px solid var(--line);border-radius:8px;background:var(--bg2)}
+.voc-dd ul{list-style:none;margin:0;padding:0}
+.voc-dd li{position:relative;padding:6px 0 6px 26px;font-size:15px;line-height:1.5;color:#d4d2e2;border-top:1px solid var(--line)}
+.voc-dd li:first-child{border-top:0}
+.voc-dd li::before{position:absolute;left:0;top:6px;font-size:14px}
+.voc-dd .yes li::before{content:'✓';color:#6fcf97}
+.voc-dd .no li::before{content:'✕';color:#e58a8a}
+.voc-note{margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)}
+.voc-th{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.voc-th h2{margin:0}
+.voc-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.voc-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.voc-table th{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.voc-table td{padding:11px 14px;border-bottom:1px solid var(--line);color:#d4d2e2;white-space:nowrap}
+.voc-table tr:last-child td{border-bottom:0}
+.voc-table tr.sel td{background:rgba(217,183,122,.13);color:var(--ink)}
+.voc-table tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.voc-page .voc-method{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.voc-wait{color:var(--muted)}
