@@ -1,6 +1,6 @@
 # SKYCODE — yapay zekâ asistanı için çalışma notları
 
-İki dilli (TR/EN) astroloji sitesi: Next.js 15 (Vercel) + Expo mobil (`mobile/`) + n8n otomasyonları (repo dışında, yerel Docker).
+İki dilli (TR/EN) astroloji sitesi: Next.js 15 (Vercel) + Expo mobil (`mobile/`) + n8n otomasyonları (yerel Docker'da çalışır; dışa aktarılmış akışlar `n8n/` klasöründe).
 Komutlar `package.json`'da, ortam değişkenleri `.env.example`'da, genel tanıtım `README.md`'de.
 
 ## Kullanıcıyla çalışma

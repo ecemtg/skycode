@@ -31,6 +31,7 @@ npm test             # Vitest (tests/)
 | `lib/voc.js`, `lib/beauty.js`, `lib/motto.ts` | Ay boşlukta dönemleri (modern yöntem), güzellik günleri, günün mottosu |
 | `lib/signs.ts`, `lib/planets.ts`, `lib/legal.ts` | Burç, gezegen ve yasal sayfa metinleri |
 | `tests/` | Hesaplar, doğrulama ve iş kuralları testleri |
+| `n8n/` | n8n akışlarının dışa aktarılmış hâli (Form 1, Form 2, ortak doğrulama, hata yakalayıcı, günlük özet, Sagi sohbet, Sagi bilgi yükleme) |
 | `scripts/` | `test:ratelimit` (hız sınırı denemesi), `n8n:haftalik` (n8n API ile haftalık kayıt sayısı) |
 
 ## Mobil uygulama (Expo)

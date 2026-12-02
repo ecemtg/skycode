@@ -1,0 +1,350 @@
+{
+  "name": "SKYCODE · Sagi Bilgi Yükleme / Bakım",
+  "nodes": [
+    {
+      "id": "y1",
+      "name": "Yükleme İsteği",
+      "webhookId": "a995fe1d-3a22-407c-9f97-54280b00e074",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skycode-sagi-yukle",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "SKYCODE Webhook Anahtarı"
+        }
+      }
+    },
+    {
+      "id": "y2",
+      "name": "Elle Çalıştır",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "y3",
+      "name": "Elle: Doküman Seç",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "konu",
+              "value": "burc",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "y4",
+      "name": "Dokümanı Belirle",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// konu → dosya. Sadece bu iki doküman yüklenebilir (tasarım kararı).\nconst DOSYA = { burc: 'burclar.txt', gezegen: 'gezegenler.txt' };\nconst g = $input.first().json;\nconst konu = String(g.konu ?? g.body?.konu ?? '').trim();\nif (!DOSYA[konu]) throw new Error(`Bilinmeyen konu: \"${konu}\" (burc ya da gezegen olmalı)`);\nreturn [{ json: { konu, dosya: DOSYA[konu], yol: '/home/node/.n8n-files/rag/' + DOSYA[konu] } }];"
+      }
+    },
+    {
+      "id": "y5",
+      "name": "Eski Parçaları Sil",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://skycode-qdrant:6333/collections/skycode_sagi/points/delete?wait=true",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filter: { must: [ { key: 'metadata.konu', match: { value: $json.konu } } ] } }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "y6",
+      "name": "Dosyayı Oku",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        100
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $('Dokümanı Belirle').first().json.yol }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "y7",
+      "name": "Metni Çıkar",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "y8",
+      "name": "Qdrant'a Yükle",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        1340,
+        100
+      ],
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "skycode_sagi"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "qdrantApi": {
+          "name": "SKYCODE Qdrant"
+        }
+      }
+    },
+    {
+      "id": "y9",
+      "name": "Gemini Embedding",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        320
+      ],
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "y10",
+      "name": "Metadata ile Belge",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        320
+      ],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.data }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "konu",
+                "value": "={{ $('Dokümanı Belirle').first().json.konu }}"
+              },
+              {
+                "name": "kaynak",
+                "value": "={{ $('Dokümanı Belirle').first().json.dosya }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "y11",
+      "name": "Parçalara Böl",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        500
+      ],
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 100,
+        "options": {}
+      }
+    },
+    {
+      "id": "y12",
+      "name": "Sonuç",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const k = $('Dokümanı Belirle').first().json;\nreturn [{ json: { ok: true, konu: k.konu, dosya: k.dosya, parca: $input.all().length } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Yükleme İsteği": {
+      "main": [
+        [
+          {
+            "node": "Dokümanı Belirle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elle Çalıştır": {
+      "main": [
+        [
+          {
+            "node": "Elle: Doküman Seç",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elle: Doküman Seç": {
+      "main": [
+        [
+          {
+            "node": "Dokümanı Belirle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokümanı Belirle": {
+      "main": [
+        [
+          {
+            "node": "Eski Parçaları Sil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eski Parçaları Sil": {
+      "main": [
+        [
+          {
+            "node": "Dosyayı Oku",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dosyayı Oku": {
+      "main": [
+        [
+          {
+            "node": "Metni Çıkar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metni Çıkar": {
+      "main": [
+        [
+          {
+            "node": "Qdrant'a Yükle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant'a Yükle": {
+      "main": [
+        [
+          {
+            "node": "Sonuç",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Embedding": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant'a Yükle",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metadata ile Belge": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant'a Yükle",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parçalara Böl": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Metadata ile Belge",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "executionOrder": "v1"
+  }
+}

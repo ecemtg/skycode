@@ -1,0 +1,94 @@
+{
+  "name": "SKYCODE · Hata Yakalayıcı",
+  "nodes": [
+    {
+      "id": "e1",
+      "name": "Hata Olunca",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e2",
+      "name": "Hata Satırını Hazırla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Hangi akış, hangi düğüm, ne hata? \"Hatalar\" sekmesine yazılır.\nconst e = $input.first().json;\nconst ex = e.execution || {};\nlet veri = '';\ntry {\n  // Geçersiz paket kimliği gibi hatalarda formdan gelen veriyi de (kişisel bilgiler hariç) kaydet\n  const d = ex.error && ex.error.description ? JSON.parse(ex.error.description) : null;\n  if (d) veri = JSON.stringify(d);\n} catch (_) {}\nconst tarih = new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });\nreturn [{ json: {\n  'Tarih': tarih,\n  'Akış': e.workflow?.name || '',\n  'Düğüm': ex.lastNodeExecuted || ex.error?.node?.name || '',\n  'Hata': ex.error?.message || '',\n  'Veri': veri,\n  'Execution': ex.url || ex.id || ''\n} }];"
+      }
+    },
+    {
+      "id": "e3",
+      "name": "Hatalar Sekmesine Yaz",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Hatalar"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Hata Olunca": {
+      "main": [
+        [
+          {
+            "node": "Hata Satırını Hazırla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hata Satırını Hazırla": {
+      "main": [
+        [
+          {
+            "node": "Hatalar Sekmesine Yaz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "executionOrder": "v1"
+  }
+}

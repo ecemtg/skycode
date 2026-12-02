@@ -1,0 +1,321 @@
+{
+  "name": "SKYCODE · Günlük Özet (Telegram)",
+  "nodes": [
+    {
+      "id": "g1",
+      "name": "Her Akşam 21:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 21,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "g2",
+      "name": "Elle Çalıştır (deneme)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "g3",
+      "name": "Talepler'i Oku",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "alwaysOutputData": true,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Talepler"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "g4",
+      "name": "Mesajlar'ı Oku",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "position": [
+        460,
+        100
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Mesajlar"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "g5",
+      "name": "Hatalar'ı Oku",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "position": [
+        680,
+        100
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Hatalar"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "g6",
+      "name": "Bugünün Taleplerini Pakete Göre Grupla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// Bugünün (İstanbul saati) taleplerini paket bazında gruplar: her paket = 1 çıktı.\nconst bugun = new Date().toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul' }); // 28.11.2026\nconst FIYAT = { 'skc-birth': 15000, 'skc-solar': 12000, 'skc-synastry': 18000, 'skc-horary': 8000 };\nconst gun = (t) => String(t || '').split(' ')[0];\n\nconst talepler = $('Talepler\\'i Oku').all().map(i => i.json).filter(r => gun(r['Tarih']) === bugun);\n\nconst gruplar = {};\nfor (const r of talepler) {\n  const id = r['Paket ID'] || 'bilinmiyor';\n  if (!gruplar[id]) gruplar[id] = { paketId: id, paket: r['Paket'] || id, adet: 0, bekleyen: 0, tutar: 0 };\n  const g = gruplar[id];\n  g.adet += 1;\n  if (r['Durum'] === 'Bekliyor') g.bekleyen += 1;\n  g.tutar += FIYAT[id] || 0;\n}\n\nconst liste = Object.values(gruplar).sort((a, b) => b.adet - a.adet);\nif (liste.length === 0) return [{ json: { bos: true } }];\nreturn liste.map(g => ({ json: g }));"
+      }
+    },
+    {
+      "id": "g7",
+      "name": "Paketleri Tek Tek Dolaş",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        100
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "g8",
+      "name": "Paket Satırını Yaz",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        220
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const g = $json;\nif (g.bos) return { json: { bos: true, satir: '' } };\nconst tl = (n) => n.toLocaleString('tr-TR') + ' ₺';\nconst bek = g.bekleyen ? ` (${g.bekleyen} bekliyor)` : '';\nreturn { json: { ...g, satir: `• ${g.paket}: ${g.adet} talep${bek} · ${tl(g.tutar)}` } };"
+      }
+    },
+    {
+      "id": "g9",
+      "name": "Mesajı Oluştur",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const tarih = new Date().toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric' });\nconst bugun = new Date().toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul' });\nconst gun = (t) => String(t || '').split(' ')[0];\nconst tl = (n) => n.toLocaleString('tr-TR') + ' ₺';\n\nconst paketler = $input.all().map(i => i.json).filter(p => !p.bos);\nconst toplamAdet = paketler.reduce((s, p) => s + p.adet, 0);\nconst toplamTutar = paketler.reduce((s, p) => s + p.tutar, 0);\nconst mesaj = $('Mesajlar\\'ı Oku').all().filter(i => gun(i.json['Tarih']) === bugun).length;\nconst hata = $('Hatalar\\'ı Oku').all().filter(i => gun(i.json['Tarih']) === bugun).length;\n\nconst satirlar = paketler.length\n  ? paketler.map(p => p.satir).join('\\n')\n  : 'Bugün danışmanlık talebi gelmedi.';\n\nconst metin = [\n  `✦ SKYCODE · ${tarih} özeti`,\n  '',\n  'Danışmanlık talepleri (pakete göre):',\n  satirlar,\n  '',\n  `Toplam: ${toplamAdet} talep · ${tl(toplamTutar)}`,\n  `İletişim mesajı: ${mesaj} · Hata: ${hata}`\n].join('\\n');\n\nreturn [{ json: { metin } }];"
+      }
+    },
+    {
+      "id": "g10",
+      "name": "Telegram'a Gönder",
+      "webhookId": "27365ddd-738c-43ee-9793-f056b65f0132",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1560,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "TELEGRAM_CHAT_ID",
+        "text": "={{ $json.metin }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Her Akşam 21:00": {
+      "main": [
+        [
+          {
+            "node": "Talepler'i Oku",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elle Çalıştır (deneme)": {
+      "main": [
+        [
+          {
+            "node": "Talepler'i Oku",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Talepler'i Oku": {
+      "main": [
+        [
+          {
+            "node": "Mesajlar'ı Oku",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mesajlar'ı Oku": {
+      "main": [
+        [
+          {
+            "node": "Hatalar'ı Oku",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hatalar'ı Oku": {
+      "main": [
+        [
+          {
+            "node": "Bugünün Taleplerini Pakete Göre Grupla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bugünün Taleplerini Pakete Göre Grupla": {
+      "main": [
+        [
+          {
+            "node": "Paketleri Tek Tek Dolaş",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paketleri Tek Tek Dolaş": {
+      "main": [
+        [
+          {
+            "node": "Mesajı Oluştur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Paket Satırını Yaz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paket Satırını Yaz": {
+      "main": [
+        [
+          {
+            "node": "Paketleri Tek Tek Dolaş",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mesajı Oluştur": {
+      "main": [
+        [
+          {
+            "node": "Telegram'a Gönder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "executionOrder": "v1"
+  }
+}
