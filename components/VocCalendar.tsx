@@ -73,7 +73,7 @@ export default function VocCalendar({ lang }: { lang: Lang }) {
         <span className="voc-month">{fmtMonth(lang, y, m)}</span>
       </div>
       {st && 'err' in st ? <p className="ev-tz">{t.err}</p> : (
-        <div className={'voc-cal' + (st ? '' : ' loading')} role="grid" aria-busy={!st}>
+        <div className={'voc-cal' + (st ? '' : ' calc')} role="grid" aria-busy={!st}>
           {t.week.map(w => <div key={w} className="wd" role="columnheader">{w}</div>)}
           {Array.from({ length: lead }, (_, i) => <div key={'e' + i} className="pad" />)}
           {Array.from({ length: days }, (_, i) => {

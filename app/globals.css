@@ -448,7 +448,7 @@ a{color:inherit}
 .voc-nav button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--gold);font-size:18px;line-height:1;cursor:pointer;transition:border-color .2s,background .2s}
 .voc-nav button:hover{border-color:var(--gold);background:rgba(217,183,122,.08)}
 .voc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;transition:opacity .3s}
-.voc-cal.loading{opacity:.4}
+.voc-cal.calc{opacity:.4}
 .voc-cal .wd{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:4px}
 .voc-cal .day{display:flex;flex-direction:column;gap:3px;min-height:74px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--muted);text-decoration:none;min-width:0}
 .voc-cal .day b{font-weight:400;font-size:14px;font-variant-numeric:tabular-nums}

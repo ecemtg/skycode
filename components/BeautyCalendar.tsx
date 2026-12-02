@@ -40,7 +40,7 @@ export default function BeautyCalendar({ lang }: { lang: Lang }) {
         ))}
       </div>
       {st && 'err' in st ? <p className="ev-tz">{t.err}</p> : (
-        <div className={'voc-cal' + (ok ? '' : ' loading')} role="grid" aria-busy={!ok}>
+        <div className={'voc-cal' + (ok ? '' : ' calc')} role="grid" aria-busy={!ok}>
           {t.week.map(w => <div key={w} className="wd" role="columnheader">{w}</div>)}
           {Array.from({ length: g.lead }, (_, i) => <div key={'e' + i} className="pad" />)}
           {Array.from({ length: g.days }, (_, i) => {
